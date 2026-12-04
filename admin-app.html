@@ -188,6 +188,23 @@ tbody tr:last-child td{border-bottom:none}
 .tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:16px}
 .tab{padding:9px 16px;font-size:13px;font-weight:600;color:var(--text-mid);cursor:pointer;border-bottom:2px solid transparent;transition:.18s;font-family:inherit;background:none;border-top:none;border-left:none;border-right:none}
 .tab.active{color:var(--green);border-bottom-color:var(--green)}
+
+/* ── MODE PRO ── */
+.pro-in{padding:5px 6px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:12px;outline:none;background:var(--white);color:var(--text)}
+.pro-in:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(45,106,79,.12)}
+.pro-in.w50{width:58px}.pro-in.w70{width:74px}.pro-in.w80{width:86px}
+.pro-tier-cell{white-space:nowrap}
+.pro-tier-cell .pro-in+.pro-in{margin-left:4px}
+.pro-price-table td{padding:8px 8px}
+tr.pro-off td{opacity:.5}
+tr.pro-off td:first-child{opacity:1}
+.pro-box{background:var(--bg);border-radius:8px;padding:10px}
+.pro-box-l{font-size:11px;color:var(--text-mid);margin-bottom:2px}
+.pro-sumrow{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)}
+.pro-dash{border-left:4px solid var(--gold)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.login-hint{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:8px;padding:10px 12px;font-size:12px;margin-top:12px;line-height:1.5}
+.pro-cnt{background:rgba(255,255,255,.25);border-radius:10px;padding:0 7px;font-size:11px;min-width:20px;text-align:center}
 </style>
 </head>
 <body>
@@ -208,7 +225,11 @@ let adminState = {
   searchQ: '',
   filterStatus: 'all',
   referralConfig: null,
-  referralsList: []
+  referralsList: [],
+  email: '', loginError: null, loggingIn: false,
+  // Mode pro
+  pro: {available:true, loaded:false, accounts:[], orders:[], prices:{}, settings:null, setEdit:null, setDirty:false,
+        tab:'pending', orderFilter:'all', orderUser:null, edits:{}, dirty:{}, bulkPct:15, onlyPro:false}
 };
 
 // ── MOCK DATA ──
@@ -397,6 +418,8 @@ const MOCK = {
 // ═══════════════════════════════════════
 function render() {
   const root = document.getElementById('root');
+  const _ae = document.activeElement;
+  const _keepSearch = (_ae && _ae.closest && _ae.closest('.search-box')) ? (_ae.selectionStart||0) : null;
   if (!adminState.loggedIn) { root.innerHTML = renderLoginPage(); return; }
   root.innerHTML = `
   <div class="layout">
@@ -411,6 +434,10 @@ function render() {
   ${adminState.modal ? renderModal() : ''}`;
   bindEvents();
   if (adminState.page === 'dashboard') initCharts();
+  if (_keepSearch !== null) {
+    const i = document.querySelector('.search-box input');
+    if (i) { i.focus(); try { i.setSelectionRange(_keepSearch, _keepSearch); } catch(e) {} }
+  }
 }
 
 function renderLoginPage() {
@@ -424,13 +451,13 @@ function renderLoginPage() {
       <div class="auth-title">Connexion Admin</div>
       <div class="auth-sub">Accès réservé aux administrateurs</div>
       <input class="auth-input" type="email" placeholder="Email admin"
-        value="${adminState.loginForm.email}" oninput="adminState.loginForm.email=this.value">
+        value="${esc(adminState.loginForm.email)}" oninput="adminState.loginForm.email=this.value" onkeydown="if(event.key==='Enter')doLogin()">
       <input class="auth-input" type="password" placeholder="Mot de passe"
-        oninput="adminState.loginForm.pass=this.value">
-      <button class="auth-submit" onclick="doLogin()">Se connecter</button>
-      <div class="auth-demo" onclick="demoLogin()">
-        🎮 Accès démo: <span>admin@nakhar.tn / admin123</span>
-      </div>
+        oninput="adminState.loginForm.pass=this.value" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="auth-submit" onclick="doLogin()" ${adminState.loggingIn?'disabled':''}>${adminState.loggingIn?'⏳ Connexion…':'Se connecter'}</button>
+      ${adminState.loginError==='notadmin'?`<div class="login-hint">Ce compte n'a pas l'accès administrateur. Ajoute son email dans la section 9 du fichier <b>supabase_mode_pro.sql</b> et exécute-la dans Supabase.</div>`:''}
+      ${adminState.loginError==='nosql'?`<div class="login-hint">Le fichier <b>supabase_mode_pro.sql</b> n'a pas encore été exécuté dans Supabase (SQL Editor).</div>`:''}
+      ${adminState.loginError==='offline'?`<div class="login-hint">Impossible de joindre Supabase. Vérifie ta connexion internet puis réessaie.</div>`:''}
     </div>
   </div>`;
 }
@@ -454,6 +481,12 @@ function renderSidebar() {
       {id:'customers',icon:'👥',label:'Clients'},
       {id:'coupons',icon:'🎟️',label:'Coupons'},
       {id:'referrals',icon:'🤝',label:'Parrainage'},
+    ]},
+    {section:'Professionnels',items:[
+      {id:'pros',icon:'💼',label:'Comptes pro',badge:adminState.pro.accounts.filter(a=>a.status==='pending').length},
+      {id:'pro-orders',icon:'🧾',label:'Commandes pro',badge:adminState.pro.orders.filter(o=>o.status==='received').length},
+      {id:'pro-prices',icon:'🏷️',label:'Tarifs pro'},
+      {id:'pro-settings',icon:'⚙️',label:'Paramètres pro'},
     ]},
     {section:'Outils',items:[
       {id:'notifications',icon:'🔔',label:'Notifications'},
@@ -487,16 +520,16 @@ function renderSidebar() {
         <div class="admin-avatar">A</div>
         <div>
           <div style="font-size:12px;color:rgba(255,255,255,.9);font-weight:600">Admin</div>
-          <div style="font-size:10px;color:rgba(255,255,255,.5)">admin@nakhar.tn</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.5)">${esc(adminState.email||'')}</div>
         </div>
       </div>
-      <button onclick="adminState.loggedIn=false;render()" style="background:none;border:none;color:rgba(255,255,255,.4);font-size:11px;cursor:pointer;margin-top:8px;display:block">Déconnexion →</button>
+      <button onclick="adminLogout()" style="background:none;border:none;color:rgba(255,255,255,.4);font-size:11px;cursor:pointer;margin-top:8px;display:block">Déconnexion →</button>
     </div>
   </div>`;
 }
 
 function renderTopbar() {
-  const titles = {dashboard:'Tableau de bord 📊',orders:'Gestion des commandes 📦',products:'Gestion des produits 🛍️',categories:'Catégories 🏷️',promotions:'Promotions 🔥',zones:'Zones de livraison 📍',drivers:'Livreurs 🚚',customers:'Clients 👥',coupons:'Coupons 🎟️',notifications:'Notifications 🔔',analytics:'Analytiques 📈'};
+  const titles = {dashboard:'Tableau de bord 📊',orders:'Gestion des commandes 📦',products:'Gestion des produits 🛍️',categories:'Catégories 🏷️',promotions:'Promotions 🔥',zones:'Zones de livraison 📍',drivers:'Livreurs 🚚',customers:'Clients 👥',coupons:'Coupons 🎟️',referrals:'Parrainage 🤝',notifications:'Notifications 🔔',analytics:'Analytiques 📈',pros:'Comptes professionnels 💼','pro-orders':'Commandes pro 🧾','pro-prices':'Tarifs pro — prix de gros 🏷️','pro-settings':'Paramètres pro ⚙️'};
   return `
   <div class="topbar">
     <div class="page-title">${titles[adminState.page]||adminState.page}</div>
@@ -513,6 +546,11 @@ function renderTopbar() {
       ${adminState.page==='drivers'?`<button class="btn btn-primary" onclick="openModal('add-driver')">+ Livreur</button>`:''}
       ${adminState.page==='zones'?`<button class="btn btn-primary" onclick="openModal('add-zone')">+ Zone</button>`:''}
       ${adminState.page==='notifications'?`<button class="btn btn-primary" onclick="openModal('send-notif')">📤 Envoyer</button>`:''}
+      ${adminState.page==='pro-prices'?`<button class="btn btn-outline" onclick="exportProPrices()">📄 Exporter Excel</button>
+        <button class="btn btn-outline" onclick="document.getElementById('pro-import').click()">📥 Importer Excel</button>
+        <input type="file" id="pro-import" accept=".xlsx,.xls,.csv" style="display:none" onchange="importProPrices(event)">
+        <button class="btn btn-primary pro-save-btn" onclick="saveProPrices()" ${Object.keys(adminState.pro.dirty).length?'':'disabled'}>💾 Enregistrer <span class="pro-save-count pro-cnt">${Object.keys(adminState.pro.dirty).length}</span></button>`:''}
+      ${(adminState.page==='pros'||adminState.page==='pro-orders')?`<button class="btn btn-outline" onclick="loadProData().then(render)">🔄 Actualiser</button>`:''}
     </div>
   </div>`;
 }
@@ -531,6 +569,10 @@ function renderPage() {
     case 'referrals': return renderReferrals();
     case 'notifications': return renderNotifications();
     case 'analytics': return renderAnalytics();
+    case 'pros': return renderProsPage();
+    case 'pro-orders': return renderProOrdersPage();
+    case 'pro-prices': return renderProPricesPage();
+    case 'pro-settings': return renderProSettingsPage();
     default: return '<div>Page not found</div>';
   }
 }
@@ -539,6 +581,7 @@ function renderPage() {
 function renderDashboard() {
   const s = MOCK.stats;
   return `
+  ${renderProDashboardCard()}
   <div class="stats-grid">
     ${[
       {label:"Ventes aujourd'hui",val:`${s.todaySales.toFixed(3)} DT`,change:'+12.4%',up:true,icon:'💰',color:'#e8f5e9'},
@@ -1440,21 +1483,14 @@ function toast(msg, type='success') {
 // ═══════════════════════════════════════
 function setPage(p) {
   adminState.page=p; adminState.searchQ=''; adminState.filterStatus='all';
-  if(p==='referrals') loadReferralsAdmin().then(()=>render()); else render();
+  if(p==='referrals') loadReferralsAdmin().then(()=>render());
+  else if(p.startsWith('pro')) { render(); loadProData().then(()=>render()); }
+  else render();
 }
 function openModal(m, item) { adminState.modal=m; adminState.editItem=item||null; render(); }
 function closeModal() { adminState.modal=null; adminState.editItem=null; pendingImages=[]; render(); }
 
-function doLogin() {
-  if (!adminState.loginForm.email || !adminState.loginForm.pass) {
-    toast('Veuillez remplir tous les champs','error'); return;
-  }
-  adminState.loggedIn = true; render();
-}
-function demoLogin() {
-  adminState.loginForm = {email:'admin@nakhar.tn', pass:'admin123'};
-  adminState.loggedIn = true; render();
-}
+// doLogin() / demoLogin() : voir le module MODE PRO (connexion Supabase réelle)
 
 function updateOrderStatus(id, status) {
   const o = MOCK.orders.find(x => x.id===id);
@@ -2151,11 +2187,12 @@ function renderModal() {
     case 'edit-promo':   title='Modifier la promotion';    body=renderPromoForm(adminState.editItem); break;
     case 'view-order':   title='Détail commande';           body=renderOrderDetail(adminState.editItem); break;
     case 'assign-driver':title='Assigner un livreur';       body=renderAssignDriverModal(adminState.editItem); break;
+    case 'view-pro-order':title='Commande pro';             body=renderProOrderDetail(adminState.editItem); break;
     default: return '';
   }
   return `
   <div class="modal-bg" onclick="if(event.target===this)closeModal()">
-    <div class="modal">
+    <div class="modal" ${type==='view-pro-order'?'style="max-width:760px"':''}>
       <div class="modal-header">
         <div class="modal-title">${title}</div>
         <button class="modal-close" onclick="closeModal()">✕</button>
@@ -2382,6 +2419,674 @@ function updateImagePreview() {
   `;
 }
 
+/* ═══════════════════════════════════════════════
+   MODE PRO — administration (comptes, commandes, tarifs, paramètres)
+═══════════════════════════════════════════════ */
+const PRO_TYPE_FR={epicerie:'Épicerie',superette:'Supérette',boucherie:'Boucherie / Volailles',restaurant:'Restaurant / Café',patisserie:'Pâtisserie / Boulangerie',revendeur:'Revendeur / Grossiste',autre:'Autre'};
+const PRO_STATUS_FR={received:'📥 Reçue',preparing:'👨‍🍳 En prép.',ready:'📦 Prête',out_for_delivery:'🚚 En route',delivered:'✅ Livrée',cancelled:'❌ Annulée'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const n3=v=>Math.round((parseFloat(v)||0)*1000)/1000;
+const fmtDT=v=>n3(v).toFixed(3)+' DT';
+const fmtDateFR=d=>d?new Date(d).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
+const fmtDateTimeFR=d=>d?new Date(d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+
+/* ── Connexion admin (Supabase Auth + table admins) ── */
+async function checkIsAdmin(){
+  try{
+    const{data,error}=await db.rpc('is_admin');
+    if(error){adminState.loginError=(error.code==='PGRST202'||/is_admin/i.test(error.message||''))?'nosql':'offline';return false;}
+    return data===true;
+  }catch(e){adminState.loginError='offline';return false;}
+}
+async function doLogin(){
+  const email=(adminState.loginForm.email||'').trim(),pass=adminState.loginForm.pass||'';
+  if(!email||!pass){toast('Veuillez remplir tous les champs','error');return;}
+  if(!db){adminState.loginError='offline';render();return;}
+  adminState.loggingIn=true;adminState.loginError=null;render();
+  try{
+    const{error}=await db.auth.signInWithPassword({email,password:pass});
+    if(error){toast('Email ou mot de passe incorrect','error');}
+    else if(!(await checkIsAdmin())){
+      if(!adminState.loginError)adminState.loginError='notadmin';
+      await db.auth.signOut();
+      toast("Ce compte n'a pas l'accès administrateur",'error');
+    }else{
+      adminState.loggedIn=true;adminState.email=email;adminState.loginForm.pass='';
+      await startAdminSession();
+    }
+  }catch(e){adminState.loginError='offline';}
+  adminState.loggingIn=false;render();
+}
+function demoLogin(){doLogin();}
+async function startAdminSession(){
+  await loadAdminData();
+  await loadReferralsAdmin();
+  await loadProData();
+  if(!adminState._listening){adminState._listening=true;listenOrders();listenPro();}
+}
+async function adminLogout(){
+  try{if(db)await db.auth.signOut();}catch(e){}
+  adminState.loggedIn=false;adminState.email='';
+  render();
+}
+// Rafraîchissement en arrière-plan sans effacer une saisie en cours
+function safeRender(){
+  if(!adminState.loggedIn||adminState.modal)return;
+  const P=adminState.pro;
+  if(adminState.page==='pro-prices'&&Object.keys(P.dirty).length)return;
+  if(adminState.page==='pro-settings'&&P.setDirty)return;
+  const ae=document.activeElement;
+  if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)&&!ae.closest('.search-box'))return;
+  render();
+}
+
+/* ── Données ── */
+async function loadProData(){
+  const P=adminState.pro;
+  if(!db||!adminState.loggedIn)return;
+  try{
+    const[acc,ord,pr,st]=await Promise.all([
+      db.from('pro_accounts').select('*').order('requested_at',{ascending:false}),
+      db.from('pro_orders').select('*, pro_order_items(*)').order('created_at',{ascending:false}).limit(500),
+      db.from('pro_prices').select('*'),
+      db.from('pro_settings').select('*').eq('id',1).maybeSingle()
+    ]);
+    if(acc.error){P.available=false;console.log('Mode pro :',acc.error.message);return;}
+    P.available=true;
+    P.accounts=acc.data||[];
+    P.orders=ord.data||[];
+    P.prices={};(pr.data||[]).forEach(r=>{P.prices[r.product_id]=r;});
+    if(st.data){P.settings=st.data;if(!P.setDirty)P.setEdit=Object.assign({},st.data);}
+    P.loaded=true;
+  }catch(e){console.log('Pro data error:',e);}
+}
+function listenPro(){
+  if(!db)return;
+  try{
+    db.channel('admin-pro')
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'pro_orders'},async p=>{
+        await loadProData();playOrderSound();
+        toast('🧾 Nouvelle commande PRO ! '+(p.new.order_number||''));safeRender();
+      })
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'pro_accounts'},async p=>{
+        await loadProData();playOrderSound();
+        toast('💼 Nouvelle demande de compte pro : '+(p.new.business_name||''));safeRender();
+      })
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'pro_accounts'},async p=>{
+        if(p.new.status==='pending'){await loadProData();toast('💼 Demande pro mise à jour : '+(p.new.business_name||''),'warning');safeRender();}
+      })
+      .subscribe();
+  }catch(e){console.log('Realtime pro indisponible:',e.message);}
+}
+
+/* ── Tableau de bord ── */
+function renderProDashboardCard(){
+  const P=adminState.pro;
+  if(!P.loaded||(!P.accounts.length&&!P.orders.length))return '';
+  const pending=P.accounts.filter(a=>a.status==='pending').length;
+  const open=P.orders.filter(o=>['received','preparing','ready','out_for_delivery'].includes(o.status)).length;
+  const month=new Date().toISOString().slice(0,7);
+  const monthTotal=P.orders.filter(o=>o.status!=='cancelled'&&String(o.created_at||'').startsWith(month)).reduce((a,o)=>a+n3(o.total),0);
+  return `<div class="card pro-dash"><div class="card-body" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <div style="font-weight:800;font-size:15px">💼 Espace pro</div>
+    <button class="btn btn-sm ${pending?'btn-primary':'btn-outline'}" onclick="setPage('pros')">⏳ ${pending} demande(s) à valider</button>
+    <button class="btn btn-sm btn-outline" onclick="setPage('pro-orders')">🧾 ${open} commande(s) pro en cours</button>
+    <div style="margin-left:auto;font-size:13px;color:var(--text-mid)">Ventes pro ce mois : <b style="color:var(--green-dark)">${fmtDT(monthTotal)}</b></div>
+  </div></div>`;
+}
+function renderProSetupHint(){
+  return `<div class="card" style="border-color:#fcd34d;background:#fffbeb"><div class="card-body">
+    <div style="font-weight:700;margin-bottom:6px">⚙️ Mode pro pas encore installé</div>
+    <div style="font-size:13px;color:var(--text-mid)">Exécute le fichier <code>supabase_mode_pro.sql</code> dans Supabase → SQL Editor, puis recharge cette page.</div>
+  </div></div>`;
+}
+
+/* ── Page : comptes pro ── */
+function renderProsPage(){
+  const P=adminState.pro,list=P.accounts;
+  const tabs=[['pending','⏳ En attente'],['approved','✅ Validés'],['rejected','❌ Refusés'],['suspended','⏸️ Suspendus']];
+  let rows=list.filter(a=>a.status===P.tab);
+  if(adminState.searchQ){
+    const q=adminState.searchQ.toLowerCase();
+    rows=rows.filter(a=>[a.business_name,a.contact_name,a.phone,a.city,a.email,a.tax_id].some(v=>String(v||'').toLowerCase().includes(q)));
+  }
+  const ordersOf=uid=>P.orders.filter(o=>o.user_id===uid&&o.status!=='cancelled');
+  const act=(uid,st,label,cls)=>`<button class="btn btn-sm ${cls}" onclick="setProStatus('${uid}','${st}')">${label}</button>`;
+  return `
+  ${!P.available?renderProSetupHint():''}
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">⏳ Demandes en attente</div><div class="stat-value" style="color:#b45309">${list.filter(a=>a.status==='pending').length}</div></div>
+    <div class="stat-card"><div class="stat-label">✅ Comptes pro actifs</div><div class="stat-value" style="color:var(--green)">${list.filter(a=>a.status==='approved').length}</div></div>
+    <div class="stat-card"><div class="stat-label">🧾 Commandes pro</div><div class="stat-value">${P.orders.filter(o=>o.status!=='cancelled').length}</div></div>
+    <div class="stat-card"><div class="stat-label">💰 Ventes pro (total)</div><div class="stat-value" style="font-size:20px">${fmtDT(P.orders.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+n3(o.total),0))}</div></div>
+  </div>
+  <div class="tabs">${tabs.map(([id,l])=>`<button class="tab ${P.tab===id?'active':''}" onclick="adminState.pro.tab='${id}';render()">${l} (${list.filter(a=>a.status===id).length})</button>`).join('')}</div>
+  <div class="card"><div class="table-wrap"><table>
+    <thead><tr><th>Commerce</th><th>Contact</th><th>Adresse</th><th>MF</th><th>Demande</th><th>Commandes</th><th>Actions</th></tr></thead>
+    <tbody>${rows.length?rows.map(a=>{const od=ordersOf(a.user_id);return `<tr>
+      <td><div style="font-weight:700">${esc(a.business_name)}</div>
+        <div style="font-size:11px;color:var(--text-mid)">${esc(PRO_TYPE_FR[a.business_type]||a.business_type||'')}</div>
+        ${a.note?`<div style="font-size:11px;color:var(--text-mid);margin-top:2px">💬 ${esc(a.note)}</div>`:''}
+        ${a.admin_note?`<div style="font-size:11px;color:var(--red);margin-top:2px">📝 ${esc(a.admin_note)}</div>`:''}</td>
+      <td><div>${esc(a.contact_name||'—')}</div>
+        <div style="font-size:12px"><a href="tel:+216${esc(a.phone)}" style="color:var(--green)">📞 ${esc(a.phone||'')}</a></div>
+        <div style="font-size:11px;color:var(--text-mid)">${esc(a.email||'')}</div></td>
+      <td style="font-size:12px">${esc([a.city,a.governorate].filter(Boolean).join(', '))}<div style="font-size:11px;color:var(--text-mid)">${esc(a.address||'')}</div></td>
+      <td style="font-size:12px">${esc(a.tax_id||'—')}</td>
+      <td style="font-size:12px;color:var(--text-mid);white-space:nowrap">${fmtDateFR(a.requested_at)}</td>
+      <td style="font-size:12px;white-space:nowrap">${od.length?`<a href="#" onclick="event.preventDefault();viewProOrdersOf('${a.user_id}')" style="color:var(--green);font-weight:600">${od.length} · ${fmtDT(od.reduce((s,o)=>s+n3(o.total),0))}</a>`:'—'}</td>
+      <td style="white-space:nowrap">${
+        a.status==='pending'?act(a.user_id,'approved','✅ Valider','btn-primary')+' '+act(a.user_id,'rejected','❌ Refuser','btn-outline'):
+        a.status==='approved'?act(a.user_id,'suspended','⏸️ Suspendre','btn-outline'):
+        a.status==='rejected'?act(a.user_id,'approved','✅ Valider','btn-primary'):
+        act(a.user_id,'approved','✅ Réactiver','btn-primary')}</td>
+    </tr>`;}).join(''):`<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-mid)">Aucun compte dans cette liste</td></tr>`}</tbody>
+  </table></div></div>
+  <div style="font-size:12px;color:var(--text-mid)">💡 Un compte validé voit tout de suite les prix de gros dans l'app et reçoit une notification.</div>`;
+}
+async function setProStatus(uid,status){
+  const a=adminState.pro.accounts.find(x=>x.user_id===uid);if(!a)return;
+  let note=null;
+  if(status==='rejected'||status==='suspended'){
+    note=prompt(status==='rejected'?'Motif du refus (visible par le client, optionnel) :':'Motif de la suspension (visible par le client, optionnel) :','');
+    if(note===null)return;
+  }else if(status==='approved'&&!confirm(`Valider le compte pro de « ${a.business_name} » ?\nIl verra les prix de gros dans l'app.`))return;
+  const{error}=await db.rpc('admin_set_pro_status',{p_user_id:uid,p_status:status,p_admin_note:note});
+  if(error){toast('Erreur : '+error.message,'error');return;}
+  toast(status==='approved'?'✅ Compte pro validé — le client est notifié':status==='rejected'?'Demande refusée':status==='suspended'?'Compte suspendu':'Mis à jour');
+  await loadProData();render();
+}
+function viewProOrdersOf(uid){
+  setPage('pro-orders');
+  adminState.pro.orderUser=uid;adminState.pro.orderFilter='all';
+  render();
+}
+
+/* ── Page : commandes pro ── */
+function renderProOrdersPage(){
+  const P=adminState.pro;
+  const filters=['all',...Object.keys(PRO_STATUS_FR)];
+  let list=P.orders;
+  if(P.orderUser)list=list.filter(o=>o.user_id===P.orderUser);
+  if(P.orderFilter!=='all')list=list.filter(o=>o.status===P.orderFilter);
+  if(adminState.searchQ){
+    const q=adminState.searchQ.toLowerCase();
+    list=list.filter(o=>[o.order_number,o.business_name,o.city,o.phone,o.invoice_number].some(v=>String(v||'').toLowerCase().includes(q)));
+  }
+  const userName=P.orderUser?((P.accounts.find(a=>a.user_id===P.orderUser)||{}).business_name||''):'';
+  return `
+  ${!P.available?renderProSetupHint():''}
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
+    ${filters.map(f=>`<button class="btn btn-sm ${P.orderFilter===f?'btn-primary':'btn-outline'}" onclick="adminState.pro.orderFilter='${f}';render()">${f==='all'?'Toutes':PRO_STATUS_FR[f]}${f!=='all'?` <span style="opacity:.7">(${P.orders.filter(o=>o.status===f).length})</span>`:''}</button>`).join('')}
+    ${P.orderUser?`<span class="badge badge-warning" style="cursor:pointer;font-size:12px" onclick="adminState.pro.orderUser=null;render()">💼 ${esc(userName)} ✕</span>`:''}
+  </div>
+  <div class="card"><div class="table-wrap"><table>
+    <thead><tr><th>N°</th><th>Date</th><th>Commerce</th><th>Ville</th><th>Art.</th><th>Total</th><th>Statut</th><th>Facture</th><th></th></tr></thead>
+    <tbody>${list.length?list.map(o=>`<tr>
+      <td><code style="font-size:11px;color:var(--green);font-weight:700">${esc(o.order_number)}</code></td>
+      <td style="font-size:12px;color:var(--text-mid);white-space:nowrap">${fmtDateTimeFR(o.created_at)}</td>
+      <td><div style="font-weight:600">${esc(o.business_name||'—')}</div><div style="font-size:11px;color:var(--text-mid)">📞 ${esc(o.phone||'')}</div></td>
+      <td style="font-size:12px">${esc(o.city||'—')}</td>
+      <td style="text-align:center">${(o.pro_order_items||[]).length}</td>
+      <td style="font-weight:800;color:var(--green-dark);white-space:nowrap">${fmtDT(o.total)}</td>
+      <td><select class="status-select" onchange="updateProOrderStatus('${o.id}',this.value)">${Object.keys(PRO_STATUS_FR).map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${PRO_STATUS_FR[s]}</option>`).join('')}</select></td>
+      <td style="white-space:nowrap">${o.invoice_number?`<button class="btn btn-outline btn-sm" onclick="openProInvoice('${o.id}')">🧾 ${esc(o.invoice_number)}</button>`:
+        o.status==='cancelled'?'<span style="color:var(--text-mid)">—</span>':`<button class="btn btn-primary btn-sm" onclick="issueProInvoice('${o.id}')">🧾 Émettre</button>`}</td>
+      <td style="white-space:nowrap"><button class="btn btn-outline btn-sm" onclick="openModal('view-pro-order',{id:'${o.id}'})">👁️ Voir</button></td>
+    </tr>`).join(''):`<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text-mid)">Aucune commande pro</td></tr>`}</tbody>
+  </table></div></div>
+  <div style="font-size:12px;color:var(--text-mid)">💡 Émets la facture avant la livraison : elle est imprimée et remise avec la marchandise, et le client la retrouve dans son app.</div>`;
+}
+function renderProOrderDetail(item){
+  const o=adminState.pro.orders.find(x=>x.id===(item&&item.id));
+  if(!o)return '<div style="padding:20px;text-align:center;color:var(--text-mid)">Commande introuvable</div>';
+  const items=o.pro_order_items||[];
+  return `
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+    <div class="pro-box"><div class="pro-box-l">Commande</div><div style="font-weight:700;color:var(--green)">${esc(o.order_number)}</div><div style="font-size:11px;color:var(--text-mid)">${fmtDateTimeFR(o.created_at)}</div>${o.invoice_number?`<div style="font-size:11px;margin-top:2px">🧾 ${esc(o.invoice_number)}</div>`:''}</div>
+    <div class="pro-box"><div class="pro-box-l">À encaisser à la livraison</div><div style="font-weight:800;font-size:18px;color:var(--green-dark)">${fmtDT(o.total)}</div></div>
+    <div class="pro-box"><div class="pro-box-l">Client</div><div style="font-weight:700">${esc(o.business_name||'')}</div><div style="font-size:12px">${esc(o.contact_name||'')}</div>
+      <div style="font-size:12px"><a href="tel:+216${esc(o.phone)}" style="color:var(--green)">📞 ${esc(o.phone||'')}</a></div>${o.tax_id?`<div style="font-size:11px;color:var(--text-mid)">MF : ${esc(o.tax_id)}</div>`:''}</div>
+    <div class="pro-box"><div class="pro-box-l">Livraison</div><div style="font-weight:600">📍 ${esc([o.address,o.city,o.governorate].filter(Boolean).join(', '))}</div>${o.notes?`<div style="font-size:12px;margin-top:4px">📝 ${esc(o.notes)}</div>`:''}</div>
+  </div>
+  <div class="table-wrap"><table style="margin-bottom:12px">
+    <thead><tr><th>Produit</th><th>Unité</th><th style="text-align:center">Qté</th><th style="text-align:right">P.U.</th><th style="text-align:right">Total</th></tr></thead>
+    <tbody>${items.map(it=>`<tr><td><div style="font-weight:600">${esc(it.name_fr||'')}</div><div style="font-size:11px;color:var(--text-mid)">${esc(it.name_ar||'')}</div></td>
+      <td>${esc(it.unit||'')}</td><td style="text-align:center;font-weight:700">${it.quantity}</td>
+      <td style="text-align:right;white-space:nowrap">${n3(it.unit_price).toFixed(3)}</td><td style="text-align:right;font-weight:700;white-space:nowrap">${n3(it.line_total).toFixed(3)}</td></tr>`).join('')}</tbody>
+  </table></div>
+  <div style="max-width:280px;margin-left:auto;font-size:13px">
+    <div class="pro-sumrow"><span>Sous-total</span><b>${fmtDT(o.subtotal)}</b></div>
+    <div class="pro-sumrow"><span>Livraison</span><b>${n3(o.delivery_fee)>0?fmtDT(o.delivery_fee):'Offerte'}</b></div>
+    ${n3(o.stamp_duty)>0?`<div class="pro-sumrow"><span>Timbre fiscal</span><b>${fmtDT(o.stamp_duty)}</b></div>`:''}
+    <div class="pro-sumrow" style="font-size:15px;color:var(--green-dark);border-bottom:none"><span>Total</span><b>${fmtDT(o.total)}</b></div>
+  </div>
+  <div style="margin:14px 0 4px">
+    <div style="font-size:12px;font-weight:700;color:var(--text-mid);margin-bottom:6px">Statut</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${Object.keys(PRO_STATUS_FR).map(s=>`<button onclick="updateProOrderStatus('${o.id}','${s}')" class="btn btn-sm ${o.status===s?'btn-primary':'btn-outline'}">${PRO_STATUS_FR[s]}</button>`).join('')}</div>
+  </div>
+  <div class="form-actions" style="justify-content:space-between">
+    <button class="btn btn-outline" onclick="openProInvoice('${o.id}')">🖨️ ${o.invoice_number?'Facture '+esc(o.invoice_number):'Bon de commande'}</button>
+    ${!o.invoice_number&&o.status!=='cancelled'?`<button class="btn btn-primary" onclick="issueProInvoice('${o.id}')">🧾 Émettre la facture</button>`:''}
+  </div>`;
+}
+async function updateProOrderStatus(id,status){
+  const o=adminState.pro.orders.find(x=>x.id===id);if(!o||o.status===status)return;
+  const prev=o.status;o.status=status;
+  const{error}=await db.from('pro_orders').update({status}).eq('id',id);
+  if(error){o.status=prev;toast('Erreur : '+error.message,'error');render();return;}
+  if((status==='out_for_delivery'||status==='delivered')&&!o.invoice_number)toast(`${PRO_STATUS_FR[status]} — pense à émettre la facture 🧾`,'warning');
+  else toast('Statut : '+PRO_STATUS_FR[status]);
+  render();
+}
+async function issueProInvoice(id){
+  const o=adminState.pro.orders.find(x=>x.id===id);if(!o)return;
+  if(!confirm(`Émettre la facture de la commande ${o.order_number} (${fmtDT(o.total)}) ?\nLe numéro de facture est définitif.`))return;
+  const{data,error}=await db.rpc('issue_pro_invoice',{p_order_id:id});
+  if(error){toast('Erreur : '+(error.message==='ORDER_CANCELLED'?'commande annulée':error.message),'error');return;}
+  Object.assign(o,Array.isArray(data)?data[0]:data);
+  toast('🧾 Facture '+o.invoice_number+' émise');
+  render();
+  openProInvoice(id);
+}
+function openProInvoice(id){
+  const o=adminState.pro.orders.find(x=>x.id===id);if(!o)return;
+  showInvoice(o,adminState.pro.settings);
+}
+
+/* ── Page : tarifs pro ── */
+function proEditRow(p){
+  const P=adminState.pro;
+  if(!P.edits[p.id]){
+    const pp=P.prices[p.id];
+    const t=(pp&&Array.isArray(pp.tiers)?pp.tiers:[]).slice().sort((a,b)=>(+a.min_qty)-(+b.min_qty));
+    const tv=(i,k)=>t[i]&&t[i][k]!=null?String(t[i][k]):'';
+    P.edits[p.id]={active:pp?pp.is_active!==false:false,unit:pp&&pp.unit?pp.unit:'',price:pp?String(n3(pp.price)):'',min_qty:pp?String(pp.min_qty||1):'1',
+      t1q:tv(0,'min_qty'),t1p:tv(0,'price'),t2q:tv(1,'min_qty'),t2p:tv(1,'price'),t3q:tv(2,'min_qty'),t3p:tv(2,'price')};
+  }
+  return P.edits[p.id];
+}
+function proEdit(id,k,v){
+  const P=adminState.pro,e=P.edits[id];if(!e)return;
+  e[k]=v;P.dirty[id]=true;
+  if(k==='price'&&String(v).trim()!==''&&!e.active){
+    e.active=true;const cb=document.getElementById('pa-'+id);
+    if(cb){cb.checked=true;const tr=cb.closest('tr');if(tr)tr.classList.remove('pro-off');}
+  }
+  proUpdateDirtyCount();
+}
+function proUpdateDirtyCount(){
+  const n=Object.keys(adminState.pro.dirty).length;
+  document.querySelectorAll('.pro-save-count').forEach(el=>el.textContent=n);
+  document.querySelectorAll('.pro-save-btn').forEach(b=>b.disabled=!n);
+}
+function proPriceList(){
+  const P=adminState.pro;
+  let list=MOCK.products.filter(p=>p.id&&/^[0-9a-f]{8}-/.test(p.id));
+  if(P.onlyPro)list=list.filter(p=>{const e=P.edits[p.id];return e?e.active:(P.prices[p.id]&&P.prices[p.id].is_active!==false);});
+  if(adminState.searchQ){
+    const q=adminState.searchQ.toLowerCase();
+    list=list.filter(p=>String(p.name||'').includes(adminState.searchQ)||String(p.fr||'').toLowerCase().includes(q)||String(p.cat||'').toLowerCase().includes(q));
+  }
+  return list;
+}
+function renderProPricesPage(){
+  const P=adminState.pro,list=proPriceList();
+  const activeCount=Object.values(P.prices).filter(r=>r.is_active!==false).length;
+  const dirty=Object.keys(P.dirty).length;
+  return `
+  ${!P.available?renderProSetupHint():''}
+  <div class="card"><div class="card-body" style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
+    <div style="flex:1;min-width:260px;font-size:13px;color:var(--text-mid);line-height:1.6">
+      <b style="color:var(--text)">${activeCount}</b> produit(s) visible(s) par les pros.
+      Coche un produit, indique son <b>unité pro</b> (ex : 1 kg), son <b>prix pro</b> et, si tu veux, jusqu'à 3 <b>paliers</b> (à partir de telle quantité → prix plus bas).
+      Rien n'est modifié tant que tu n'as pas cliqué sur « Enregistrer ».
+    </div>
+    <div class="form-group"><label class="form-label">Pré-remplir : prix public − X %</label>
+      <div style="display:flex;gap:6px"><input class="form-input" type="number" min="0" max="90" step="1" style="width:80px" value="${esc(P.bulkPct)}" oninput="adminState.pro.bulkPct=this.value">
+      <button class="btn btn-outline btn-sm" onclick="proBulkFill()">Appliquer à la liste affichée</button></div></div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" ${P.onlyPro?'checked':''} onchange="adminState.pro.onlyPro=this.checked;render()"> Seulement les produits pro</label>
+  </div></div>
+  <div class="card"><div class="table-wrap"><table class="pro-price-table">
+    <thead><tr><th>Pro</th><th>Produit</th><th>Prix public</th><th>Unité pro</th><th>Prix pro (DT)</th><th>Qté min</th><th>Palier 1<br><span style="font-weight:500;text-transform:none">dès qté → prix</span></th><th>Palier 2</th><th>Palier 3</th></tr></thead>
+    <tbody>${list.length?list.map(p=>{const e=proEditRow(p);return `<tr class="${e.active?'':'pro-off'}">
+      <td><input type="checkbox" id="pa-${p.id}" ${e.active?'checked':''} onchange="proEdit('${p.id}','active',this.checked);this.closest('tr').classList.toggle('pro-off',!this.checked)" style="width:18px;height:18px;accent-color:var(--green)"></td>
+      <td><div style="display:flex;gap:8px;align-items:center">${adminPimg(p.emoji,32)}<div><div style="font-weight:600">${esc(p.fr||'')}</div><div style="font-size:11px;color:var(--text-mid)">${esc(p.name||'')} · ${esc(p.cat||'')}</div></div></div></td>
+      <td style="white-space:nowrap;font-size:12px;color:var(--text-mid)">${n3(p.price).toFixed(3)}<br>/ ${esc(p.unit||'')}</td>
+      <td><input class="pro-in w70" value="${esc(e.unit)}" placeholder="${esc(p.unit||'')}" oninput="proEdit('${p.id}','unit',this.value)"></td>
+      <td><input class="pro-in w80" type="number" step="0.001" min="0" value="${esc(e.price)}" oninput="proEdit('${p.id}','price',this.value)"></td>
+      <td><input class="pro-in w50" type="number" min="1" step="1" value="${esc(e.min_qty)}" oninput="proEdit('${p.id}','min_qty',this.value)"></td>
+      ${[1,2,3].map(i=>`<td class="pro-tier-cell"><input class="pro-in w50" type="number" min="2" step="1" placeholder="qté" value="${esc(e['t'+i+'q'])}" oninput="proEdit('${p.id}','t${i}q',this.value)"><input class="pro-in w70" type="number" step="0.001" min="0" placeholder="prix" value="${esc(e['t'+i+'p'])}" oninput="proEdit('${p.id}','t${i}p',this.value)"></td>`).join('')}
+    </tr>`;}).join(''):`<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text-mid)">Aucun produit</td></tr>`}</tbody>
+  </table></div></div>`;
+}
+function proBulkFill(){
+  const P=adminState.pro,pct=parseFloat(P.bulkPct);
+  if(isNaN(pct)||pct<0||pct>90){toast('Indique une remise entre 0 et 90 %','error');return;}
+  let n=0;
+  proPriceList().forEach(p=>{
+    if(P.prices[p.id])return;
+    const e=proEditRow(p);if(String(e.price).trim()!=='')return;
+    e.active=true;e.price=String(n3(p.price*(1-pct/100)));e.min_qty=e.min_qty||'1';
+    P.dirty[p.id]=true;n++;
+  });
+  toast(n?`${n} produit(s) pré-rempli(s) — vérifie puis clique « Enregistrer »`:'Aucun produit sans prix pro dans la liste affichée','warning');
+  render();
+}
+async function saveProPrices(){
+  const P=adminState.pro,ids=Object.keys(P.dirty);
+  if(!ids.length){toast('Aucune modification','warning');return;}
+  const upserts=[],deactivate=[],errors=[];
+  ids.forEach(id=>{
+    const e=P.edits[id];if(!e)return;
+    const p=MOCK.products.find(x=>x.id===id),name=(p&&p.fr)||id;
+    if(e.active){
+      const price=n3(e.price);
+      if(!(price>0)){errors.push(`• ${name} : prix pro manquant`);return;}
+      const min=Math.max(1,parseInt(e.min_qty)||1);
+      const tiers=[1,2,3].map(i=>({min_qty:parseInt(e['t'+i+'q'])||0,price:n3(e['t'+i+'p'])}))
+        .filter(t=>t.min_qty>0||t.price>0);
+      if(tiers.some(t=>!(t.min_qty>0)||!(t.price>0))){errors.push(`• ${name} : chaque palier doit avoir une quantité ET un prix`);return;}
+      tiers.sort((a,b)=>a.min_qty-b.min_qty);
+      if(tiers.some(t=>t.min_qty<=min)){errors.push(`• ${name} : la quantité d'un palier doit être plus grande que la quantité minimum (${min})`);return;}
+      if(tiers.some((t,i)=>t.price>=(i?tiers[i-1].price:price))){errors.push(`• ${name} : chaque palier doit être moins cher que le précédent`);return;}
+      upserts.push({product_id:id,price,unit:String(e.unit||'').trim()||null,min_qty:min,tiers,is_active:true});
+    }else if(P.prices[id])deactivate.push(id);
+  });
+  if(errors.length){alert('Corrige ces lignes avant d\'enregistrer :\n\n'+errors.slice(0,12).join('\n'));return;}
+  try{
+    if(upserts.length){const{error}=await db.from('pro_prices').upsert(upserts,{onConflict:'product_id'});if(error)throw error;}
+    if(deactivate.length){const{error}=await db.from('pro_prices').update({is_active:false}).in('product_id',deactivate);if(error)throw error;}
+  }catch(e){toast('Erreur : '+e.message,'error');return;}
+  P.dirty={};P.edits={};
+  await loadProData();
+  toast(`✅ ${upserts.length} tarif(s) enregistré(s)${deactivate.length?`, ${deactivate.length} retiré(s) du catalogue pro`:''}`);
+  render();
+}
+function exportProPrices(){
+  if(typeof XLSX==='undefined'){toast('Module Excel indisponible','error');return;}
+  const head=['id','nom_fr','nom_ar','categorie','prix_public','unite_public','actif_pro','unite_pro','prix_pro','qte_min','palier1_qte','palier1_prix','palier2_qte','palier2_prix','palier3_qte','palier3_prix'];
+  const numOr=v=>String(v).trim()===''?'':+v;
+  const rows=[head];
+  MOCK.products.filter(p=>/^[0-9a-f]{8}-/.test(p.id)).forEach(p=>{
+    const e=proEditRow(p);
+    rows.push([p.id,p.fr||'',p.name||'',p.cat||'',n3(p.price),p.unit||'',e.active?'oui':'non',e.unit||'',numOr(e.price),numOr(e.min_qty)||1,
+      numOr(e.t1q),numOr(e.t1p),numOr(e.t2q),numOr(e.t2p),numOr(e.t3q),numOr(e.t3p)]);
+  });
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[{wch:38},{wch:26},{wch:22},{wch:16},{wch:11},{wch:11},{wch:9},{wch:10},{wch:10},{wch:8},{wch:11},{wch:11},{wch:11},{wch:11},{wch:11},{wch:11}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Tarifs pro');
+  XLSX.writeFile(wb,'tarifs_pro_nakhatdar.xlsx');
+  toast('📄 Grille exportée — modifie-la dans Excel puis importe-la');
+}
+async function importProPrices(ev){
+  const f=ev.target.files[0];if(!f)return;ev.target.value='';
+  if(typeof XLSX==='undefined'){toast('Module Excel indisponible','error');return;}
+  try{
+    const wb=XLSX.read(await f.arrayBuffer());
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    const P=adminState.pro;let n=0,miss=0;
+    rows.forEach(r=>{
+      const id=String(r.id||'').trim(),nomFr=String(r.nom_fr||'').trim().toLowerCase();
+      const p=MOCK.products.find(x=>x.id===id)||(nomFr&&MOCK.products.find(x=>String(x.fr||'').trim().toLowerCase()===nomFr));
+      if(!p){miss++;return;}
+      const v=k=>r[k]===undefined||r[k]===null?'':String(r[k]).replace(',','.').trim();
+      const e=proEditRow(p),act=v('actif_pro').toLowerCase();
+      e.active=['oui','yes','1','true','x','نعم'].includes(act)||(act===''&&v('prix_pro')!=='');
+      e.unit=v('unite_pro');e.price=v('prix_pro');e.min_qty=v('qte_min')||'1';
+      [1,2,3].forEach(i=>{e['t'+i+'q']=v('palier'+i+'_qte');e['t'+i+'p']=v('palier'+i+'_prix');});
+      P.dirty[p.id]=true;n++;
+    });
+    toast(`📥 ${n} ligne(s) importée(s)${miss?`, ${miss} introuvable(s)`:''} — vérifie puis clique « Enregistrer »`,'warning');
+    render();
+  }catch(e){toast('Erreur lecture fichier : '+e.message,'error');}
+}
+
+/* ── Page : paramètres pro ── */
+function renderProSettingsPage(){
+  const P=adminState.pro;
+  if(!P.setEdit)P.setEdit=Object.assign({},P.settings||{});
+  const s=P.setEdit;
+  const f=(k,label,type)=>`<div class="form-group"><label class="form-label">${label}</label><input class="form-input" type="${type||'text'}" ${type==='number'?'step="0.001" min="0"':''} value="${esc(s[k]==null?'':s[k])}" oninput="adminState.pro.setEdit.${k}=this.value;adminState.pro.setDirty=true"></div>`;
+  const link=location.origin+'/customer-app.html?pro=1';
+  return `
+  ${!P.available?renderProSetupHint():''}
+  <div class="grid-2">
+    <div class="card"><div class="card-header"><div class="card-title">🛒 Commandes pro</div></div><div class="card-body">
+      <div class="form-grid">
+        ${f('min_order','Minimum de commande (DT)','number')}
+        ${f('delivery_fee','Frais de livraison (DT)','number')}
+        ${f('free_delivery_from','Livraison offerte dès (DT) — 0 = jamais','number')}
+        ${f('stamp_duty','Timbre fiscal par facture (DT)','number')}
+      </div>
+      <div style="font-size:12px;color:var(--text-mid);margin-top:10px;line-height:1.5">Le timbre est ajouté au total de chaque commande pro et apparaît sur la facture. Mets 0 s'il ne s'applique pas à ton activité.</div>
+    </div></div>
+    <div class="card"><div class="card-header"><div class="card-title">🔗 Lien pour les commerçants</div></div><div class="card-body">
+      <div style="font-size:13px;color:var(--text-mid);margin-bottom:8px;line-height:1.5">Envoie ce lien aux épiceries et commerces : il ouvre directement l'inscription au compte pro.</div>
+      <div style="display:flex;gap:6px"><input class="form-input" style="flex:1" readonly value="${esc(link)}" onclick="this.select()"><button class="btn btn-primary" onclick="copyProLink()">📋 Copier</button></div>
+    </div></div>
+  </div>
+  <div class="card"><div class="card-header"><div class="card-title">🧾 Facture — tes informations</div><button class="btn btn-outline btn-sm" onclick="previewProInvoice()">👁️ Aperçu</button></div><div class="card-body">
+    <div class="form-grid">
+      ${f('seller_name','Nom / raison sociale')}
+      ${f('seller_tax_id','Matricule fiscal')}
+      ${f('seller_address','Adresse')}
+      ${f('seller_rne','Identifiant RNE (optionnel)')}
+      ${f('seller_phone','Téléphone')}
+      ${f('seller_email','Email')}
+    </div>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="form-group"><label class="form-label">TVA sur la facture</label>
+        <select class="form-select" onchange="adminState.pro.setEdit.vat_enabled=this.value==='true';adminState.pro.setDirty=true;render()">
+          <option value="false" ${!s.vat_enabled?'selected':''}>Non — total sans TVA</option>
+          <option value="true" ${s.vat_enabled?'selected':''}>Oui — détailler HT / TVA / TTC</option>
+        </select></div>
+      ${s.vat_enabled?f('vat_rate','Taux de TVA (%)','number'):'<div></div>'}
+    </div>
+    ${s.vat_enabled?'<div style="font-size:12px;color:var(--text-mid);margin-top:6px">Les prix pro sont considérés TTC : la facture en déduit le HT et la TVA.</div>':''}
+    <div class="form-group" style="margin-top:12px"><label class="form-label">Mention en bas de facture (optionnel)</label>
+      <textarea class="form-textarea" oninput="adminState.pro.setEdit.invoice_footer=this.value;adminState.pro.setDirty=true">${esc(s.invoice_footer||'')}</textarea></div>
+    <div class="form-actions"><button class="btn btn-primary" onclick="saveProSettings()">💾 Enregistrer</button></div>
+  </div></div>`;
+}
+async function saveProSettings(){
+  const s=adminState.pro.setEdit||{},payload={};
+  ['min_order','delivery_fee','free_delivery_from','stamp_duty','vat_rate'].forEach(k=>{payload[k]=Math.max(0,n3(s[k]));});
+  if(payload.vat_rate>100){toast('Taux de TVA invalide','error');return;}
+  ['seller_name','seller_address','seller_phone','seller_email','seller_tax_id','seller_rne','invoice_footer'].forEach(k=>{payload[k]=String(s[k]||'').trim();});
+  payload.vat_enabled=!!s.vat_enabled;
+  const{error}=await db.from('pro_settings').update(payload).eq('id',1);
+  if(error){toast('Erreur : '+error.message,'error');return;}
+  adminState.pro.setDirty=false;
+  await loadProData();
+  toast('✅ Paramètres pro enregistrés');
+  render();
+}
+function copyProLink(){
+  const link=location.origin+'/customer-app.html?pro=1';
+  if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>toast('📋 Lien copié')).catch(()=>toast(link,'warning'));
+  else toast(link,'warning');
+}
+function previewProInvoice(){
+  const s=adminState.pro.setEdit||adminState.pro.settings||{},now=new Date().toISOString();
+  showInvoice({
+    order_number:'PRO-EXEMPLE',invoice_number:'FA-'+new Date().getFullYear()+'-0000',invoice_date:now,created_at:now,
+    business_name:'Épicerie exemple',contact_name:'Nom du responsable',phone:'22000000',tax_id:'0000000/A/M/000',
+    address:'Rue exemple',city:'Msaken',governorate:'Sousse',
+    delivery_fee:n3(s.delivery_fee),stamp_duty:n3(s.stamp_duty),
+    pro_order_items:[
+      {name_fr:'Cumin moulu',name_ar:'كمون',unit:'1 kg',quantity:5,unit_price:28.5,line_total:142.5},
+      {name_fr:'Curcuma',name_ar:'كركم',unit:'1 kg',quantity:2,unit_price:14,line_total:28}],
+    invoice_data:{seller_name:s.seller_name,seller_address:s.seller_address,seller_phone:s.seller_phone,seller_email:s.seller_email,
+      seller_tax_id:s.seller_tax_id,seller_rne:s.seller_rne,vat_enabled:!!s.vat_enabled,vat_rate:n3(s.vat_rate),footer:s.invoice_footer}
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   FACTURE PRO — module identique dans l'app client et l'admin
+═══════════════════════════════════════════════ */
+function invEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function invR3(n){return Math.round((parseFloat(n)||0)*1000)/1000;}
+function invFmt(n){return invR3(n).toLocaleString('fr-FR',{minimumFractionDigits:3,maximumFractionDigits:3});}
+function invDate(d){const x=d?new Date(d):new Date();return isNaN(x.getTime())?'':x.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});}
+
+// Nombre entier → lettres (français, orthographe traditionnelle)
+function frWords(n){
+  n=Math.floor(Math.abs(n||0));
+  if(n===0)return 'zéro';
+  const U=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+  const D=['','dix','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+  function b100(x,end){
+    if(x<20)return U[x];
+    const d=Math.floor(x/10),u=x%10;
+    if(d===7||d===9){
+      if(d===7&&u===1)return 'soixante et onze';
+      return D[d]+'-'+U[10+u];
+    }
+    if(u===0)return d===8?(end?'quatre-vingts':'quatre-vingt'):D[d];
+    if(u===1&&d!==8)return D[d]+' et un';
+    return D[d]+'-'+U[u];
+  }
+  function b1000(x,end){
+    const h=Math.floor(x/100),r=x%100;let s='';
+    if(h){s=h===1?'cent':U[h]+' cent';if(!r&&h>1&&end)s+='s';}
+    if(r)s+=(s?' ':'')+b100(r,end);
+    return s;
+  }
+  const mil=Math.floor(n/1e6),th=Math.floor((n%1e6)/1000),rest=n%1000,parts=[];
+  if(mil)parts.push(b1000(mil,true)+' million'+(mil>1?'s':''));
+  if(th)parts.push(th===1?'mille':b1000(th,false)+' mille');
+  if(rest)parts.push(b1000(rest,true));
+  return parts.join(' ');
+}
+function invAmountWords(t){
+  const v=invR3(t),d=Math.floor(v+1e-9),m=Math.round((v-d)*1000);
+  let s=frWords(d)+(d>1?' dinars':' dinar');
+  if(m>0)s+=' et '+frWords(m)+(m>1?' millimes':' millime');
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
+
+// o = commande pro (+ pro_order_items). seller = paramètres vendeur si la facture n'est pas encore émise
+function buildInvoiceHTML(o,seller){
+  const inv=o.invoice_data||seller||{};
+  const isInvoice=!!o.invoice_number;
+  const items=(o.pro_order_items||[]).slice().sort((a,b)=>String(a.name_fr||'').localeCompare(String(b.name_fr||'')));
+  const vat=!!inv.vat_enabled, rate=parseFloat(inv.vat_rate)||0, r=vat?rate/100:0;
+  const fee=invR3(o.delivery_fee), stamp=invR3(o.stamp_duty);
+  const lines=items.map(it=>({name:it.name_fr||it.name_ar||'',ar:(it.name_fr&&it.name_ar)?it.name_ar:'',unit:it.unit||'',q:it.quantity,pu:invR3(it.unit_price),tot:invR3(it.line_total)}));
+  if(fee>0)lines.push({name:'Frais de livraison',ar:'',unit:'',q:1,pu:fee,tot:fee});
+  const ttc=invR3(lines.reduce((a,l)=>a+l.tot,0));
+  let ht=ttc,tva=0;
+  if(vat){
+    lines.forEach(l=>{l.puHT=invR3(l.pu/(1+r));l.totHT=invR3(l.tot/(1+r));});
+    ht=invR3(lines.reduce((a,l)=>a+l.totHT,0));tva=invR3(ttc-ht);
+  }
+  const net=invR3(ttc+stamp);
+  const e=invEsc;
+  const sellerLines=[
+    inv.seller_address?e(inv.seller_address):'',
+    [inv.seller_phone?'Tél : '+e(inv.seller_phone):'',inv.seller_email?e(inv.seller_email):''].filter(Boolean).join(' · '),
+    inv.seller_tax_id?'MF : '+e(inv.seller_tax_id):'',
+    inv.seller_rne?'RNE : '+e(inv.seller_rne):''
+  ].filter(Boolean).map(x=>`<div>${x}</div>`).join('');
+  return `<div class="inv" dir="ltr">
+  <div class="inv-top">
+    <div class="inv-seller">
+      <img class="inv-logo" src="/icon-192.png" alt="">
+      <div><div class="inv-sname">${e(inv.seller_name||'نكهة الدار')}</div>${sellerLines}</div>
+    </div>
+    <div class="inv-meta">
+      <div class="inv-h1">${isInvoice?'FACTURE':'BON DE COMMANDE'}</div>
+      ${isInvoice?`<div><span>N°</span> <b>${e(o.invoice_number)}</b></div><div><span>Date</span> ${invDate(o.invoice_date)}</div>`:''}
+      <div><span>Commande</span> <b>${e(o.order_number)}</b></div>
+      <div><span>du</span> ${invDate(o.created_at)}</div>
+    </div>
+  </div>
+  <div class="inv-client">
+    <div class="inv-lbl">Client</div>
+    <div class="inv-cname">${e(o.business_name||'')}</div>
+    ${o.contact_name?`<div>${e(o.contact_name)}</div>`:''}
+    <div>${e([o.address,o.city,o.governorate].filter(Boolean).join(', '))}</div>
+    ${o.phone?`<div>Tél : ${e(o.phone)}</div>`:''}
+    ${o.tax_id?`<div>MF : ${e(o.tax_id)}</div>`:''}
+  </div>
+  <div class="inv-tw"><table class="inv-t">
+    <thead><tr><th>#</th><th class="l">Désignation</th><th>Unité</th><th>Qté</th><th>P.U.${vat?' HT':''}</th><th>Montant${vat?' HT':''}</th></tr></thead>
+    <tbody>${lines.map((l,i)=>`<tr><td>${i+1}</td><td class="l">${e(l.name)}${l.ar?`<div class="inv-ar">${e(l.ar)}</div>`:''}</td><td>${e(l.unit)}</td><td>${l.q}</td><td class="n">${invFmt(vat?l.puHT:l.pu)}</td><td class="n">${invFmt(vat?l.totHT:l.tot)}</td></tr>`).join('')}</tbody>
+  </table></div>
+  <div class="inv-sum">
+    ${vat?`<div><span>Total HT</span><b>${invFmt(ht)}</b></div><div><span>TVA ${String(rate).replace('.',',')} %</span><b>${invFmt(tva)}</b></div><div><span>Total TTC</span><b>${invFmt(ttc)}</b></div>`:`<div><span>Total</span><b>${invFmt(ttc)}</b></div>`}
+    ${stamp>0?`<div><span>Timbre fiscal</span><b>${invFmt(stamp)}</b></div>`:''}
+    <div class="inv-net"><span>Net à payer (DT)</span><b>${invFmt(net)}</b></div>
+  </div>
+  ${isInvoice?`<div class="inv-words">Arrêtée la présente facture à la somme de : <b>${e(invAmountWords(net))}</b>.</div>`:''}
+  <div class="inv-pay">Mode de paiement : espèces à la livraison</div>
+  ${o.notes?`<div class="inv-pay">Note : ${e(o.notes)}</div>`:''}
+  <div class="inv-sign"><div>Cachet et signature du vendeur</div><div>Reçu par le client</div></div>
+  ${inv.footer?`<div class="inv-foot">${e(inv.footer)}</div>`:''}
+</div>`;
+}
+
+const INV_CSS=`
+.inv-ov{position:fixed;inset:0;z-index:5000;background:rgba(15,23,42,.65);overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 8px 40px}
+.inv-bar{position:sticky;top:0;display:flex;gap:8px;justify-content:center;margin:0 auto 10px;max-width:800px;z-index:2}
+.inv-bar button{border:none;border-radius:20px;padding:10px 18px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.inv-bar .p{background:#f0b429;color:#1a4731}
+.inv-bar .c{background:#fff;color:#1e293b}
+.inv{background:#fff;color:#111;max-width:800px;margin:0 auto;padding:28px 26px;border-radius:6px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.25);direction:ltr;text-align:left}
+.inv-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid #1a4731;padding-bottom:14px;margin-bottom:14px;flex-wrap:wrap}
+.inv-seller{display:flex;gap:10px;align-items:flex-start}
+.inv-logo{width:54px;height:54px;border-radius:10px;object-fit:cover}
+.inv-sname{font-size:15px;font-weight:800;color:#1a4731;margin-bottom:2px}
+.inv-meta{text-align:right;min-width:190px}
+.inv-meta span{color:#666;display:inline-block;min-width:70px}
+.inv-h1{font-size:21px;font-weight:900;letter-spacing:2px;color:#1a4731;margin-bottom:4px}
+.inv-client{border:1px solid #ddd;border-radius:6px;padding:10px 12px;margin:0 0 14px auto;max-width:360px}
+.inv-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:2px}
+.inv-cname{font-size:14px;font-weight:800}
+.inv-tw{overflow-x:auto}
+.inv-t{width:100%;border-collapse:collapse;margin-bottom:12px}
+.inv-t th{background:#1a4731;color:#fff;font-size:11px;padding:7px 6px;text-align:center;font-weight:700}
+.inv-t td{border-bottom:1px solid #e5e5e5;padding:6px;text-align:center;vertical-align:top}
+.inv-t .l{text-align:left}
+.inv-t .n{text-align:right;white-space:nowrap}
+.inv-ar{font-size:10px;color:#777;direction:rtl;text-align:left}
+.inv-sum{margin-left:auto;max-width:300px}
+.inv-sum div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #eee}
+.inv-sum .inv-net{background:#eef5f0;font-size:14px;padding:8px;border:none;margin-top:4px;color:#1a4731}
+.inv-words{margin-top:14px}
+.inv-pay{margin-top:6px;color:#444}
+.inv-sign{display:flex;justify-content:space-between;gap:20px;margin-top:28px}
+.inv-sign div{flex:1;border-top:1px dashed #999;padding-top:6px;text-align:center;color:#666;font-size:11px;min-height:60px}
+.inv-foot{margin-top:18px;border-top:1px solid #eee;padding-top:8px;font-size:10px;color:#777;text-align:center;white-space:pre-line}
+@media (max-width:520px){.inv{padding:16px 12px;font-size:11px}.inv-meta{text-align:left}.inv-client{margin-left:0}}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  body>*:not(.inv-ov){display:none!important}
+  .inv-ov{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}
+  .inv-bar{display:none!important}
+  .inv{box-shadow:none!important;max-width:none!important;padding:0!important;border-radius:0!important}
+  .inv *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}`;
+
+function showInvoice(o,seller,labels){
+  closeInvoice();
+  labels=labels||{print:'🖨️ Imprimer / PDF',close:'✕ Fermer'};
+  if(!document.getElementById('inv-style')){const st=document.createElement('style');st.id='inv-style';st.textContent=INV_CSS;document.head.appendChild(st);}
+  const ov=document.createElement('div');
+  ov.className='inv-ov';
+  ov.innerHTML=`<div class="inv-bar"><button class="p" onclick="window.print()">${labels.print}</button><button class="c" onclick="closeInvoice()">${labels.close}</button></div>${buildInvoiceHTML(o,seller)}`;
+  ov.addEventListener('click',ev=>{if(ev.target===ov)closeInvoice();});
+  document.body.appendChild(ov);
+  window._invTitle=document.title;
+  document.title=(o.invoice_number?'Facture '+o.invoice_number:'Bon de commande '+o.order_number)+' — '+(o.business_name||'');
+}
+function closeInvoice(){
+  document.querySelectorAll('.inv-ov').forEach(x=>x.remove());
+  if(window._invTitle){document.title=window._invTitle;window._invTitle=null;}
+}
+
 /* ═══════════════ SUPABASE ADMIN ═══════════════ */
 const SUPA_URL = 'https://ahneptqrbbtraysfsjjk.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFobmVwdHFyYmJ0cmF5c2ZzamprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA5OTE5ODEsImV4cCI6MjA5NjU2Nzk4MX0.iUbGqgfe_j9I5_X4eXsFVKd9Whl0Y7ktJ1McvG9kzWc';
@@ -2389,11 +3094,14 @@ let db = null;
 
 async function initAdminSupabase() {
   try {
-    db = supabase.createClient(SUPA_URL, SUPA_KEY);
-    await loadAdminData();
-    await loadReferralsAdmin();
-    listenOrders();
-  } catch(e) { console.log('Using demo data'); }
+    db = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { storageKey: 'nd-admin-auth' } });
+    const { data: { session } } = await db.auth.getSession();
+    if (session && await checkIsAdmin()) {
+      adminState.loggedIn = true;
+      adminState.email = session.user?.email || '';
+      await startAdminSession();
+    }
+  } catch(e) { console.log('Init admin error:', e); }
   render();
 }
 
@@ -2594,7 +3302,7 @@ function listenOrders() {
         // Sound notification
         playOrderSound();
         toast('🔔 Nouvelle commande reçue ! ' + (o.order_number || ''));
-        render();
+        safeRender();
       })
       .on('postgres_changes', {
         event: 'UPDATE',
@@ -2607,7 +3315,7 @@ function listenOrders() {
         if (existing) {
           existing.status = o.status;
           MOCK.stats.pendingOrders = MOCK.orders.filter(x=>x.status==='received'||x.status==='preparing').length;
-          render();
+          safeRender();
         }
       })
       .subscribe(status => {
@@ -2620,7 +3328,8 @@ function listenOrders() {
     // Also poll every 30 seconds as fallback
     setInterval(async () => {
       await loadAdminData();
-      render();
+      await loadProData();
+      safeRender();
     }, 30000);
 
   } catch(e) { console.log('Realtime not available:', e.message); }

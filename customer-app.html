@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1a4731">
 <meta name="mobile-web-app-capable" content="yes">
 <!-- Cache version - change this number to force update -->
-<meta name="app-version" content="2.1.0">
+<meta name="app-version" content="2.2.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="نكهة الدار">
 <link rel="manifest" href="/manifest.json">
@@ -354,6 +354,54 @@ body{background:var(--bei);color:var(--td);direction:rtl}
 .pill-g{background:var(--gp);color:var(--g)}
 .pill-o{background:var(--gop);color:var(--go)}
 .pill-r{background:#fce8e8;color:var(--rd)}
+
+/* ═══════ MODE PRO ═══════ */
+.hd-btn.pro-chip{background:linear-gradient(135deg,var(--go),#e6a817);color:var(--gd);font-size:10px;font-weight:900;border-radius:20px;width:auto;padding:0 10px;letter-spacing:.5px;font-family:inherit}
+.hd.pro{background:#1e293b}
+.hd.pro .hd-sub{color:var(--go)}
+.pro-badge{background:var(--go);color:#1e293b;font-size:9px;font-weight:900;padding:2px 6px;border-radius:6px;letter-spacing:.5px;vertical-align:middle}
+.pro-switch{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:20px;padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bnr.pro-bnr{background:linear-gradient(135deg,#1e293b,#334155)}
+.pro-hero{background:linear-gradient(135deg,#1e293b,#334155);color:#fff;margin:12px 16px 0;border-radius:var(--r22);padding:16px}
+.pro-hero-t{font-size:16px;font-weight:900}
+.pro-hero-s{font-size:11px;opacity:.85;margin-top:4px;line-height:1.7}
+.pro-benefits{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 0}
+.pro-ben{background:var(--wh);border:1px solid var(--bm);border-radius:var(--r14);padding:12px;box-shadow:var(--sh)}
+.pro-ben-i{font-size:22px}
+.pro-ben-t{font-size:12px;font-weight:700;margin-top:4px}
+.pro-ben-d{font-size:10px;color:var(--ts);margin-top:2px;line-height:1.5}
+.pro-info{padding:10px 16px 0;font-size:11px;color:var(--ts)}
+.pro-form{background:var(--wh);border:1px solid var(--bm);border-radius:var(--r14);padding:14px;margin:12px 16px 90px;box-shadow:var(--sh)}
+.pro-form textarea.fi{resize:vertical;min-height:56px}
+.pro-pfx{position:absolute;top:50%;transform:translateY(-50%);right:12px;font-size:13px;font-weight:700;color:var(--tm);pointer-events:none;z-index:1}
+.pro-status{border-radius:var(--r14);padding:14px;margin:12px 16px 0;font-size:13px;line-height:1.6}
+.pro-status.pending{background:#fff7e6;border:1.5px solid #fcd34d;color:#92400e}
+.pro-status.approved{background:var(--gp);border:1.5px solid var(--gm);color:var(--gd)}
+.pro-status.rejected{background:#fdecec;border:1.5px solid #f5b5b5;color:#9b1c1c}
+.pro-recap{background:rgba(255,255,255,.6);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:12px;color:var(--td)}
+.pro-tag{background:#b45309!important}
+.pro-tier{font-size:10px;color:#b45309;font-weight:700;margin-top:4px}
+.pro-qinp{width:54px;text-align:center;border:1.5px solid var(--bm);border-radius:8px;padding:4px 2px;font-family:inherit;font-size:14px;font-weight:700;background:var(--wh);color:var(--td);-moz-appearance:textfield}
+.pro-qinp::-webkit-outer-spin-button,.pro-qinp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pro-tiers{border:1px solid var(--bm);border-radius:var(--r14);overflow:hidden;margin-bottom:14px}
+.pro-tiers-row{display:flex;justify-content:space-between;padding:8px 12px;font-size:13px;border-bottom:1px solid var(--bei)}
+.pro-tiers-row:last-child{border-bottom:none}
+.pro-tiers-row.on{background:var(--gop);font-weight:900;color:#92400e}
+.pro-note{background:#fff7e6;border:1px solid #fcd34d;border-radius:12px;padding:8px 12px;font-size:11px;font-weight:600;color:#92400e;margin-bottom:10px}
+.bn.pro .ni.active{color:#b45309}
+.pro-ocard{background:var(--wh);border-radius:var(--r14);border:1px solid var(--bm);margin:10px 16px;box-shadow:var(--sh);overflow:hidden}
+.pro-ohd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--bei)}
+.pro-st{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px}
+.pro-oitems{padding:8px 14px;border-bottom:1px solid var(--bei)}
+.pro-oline{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:12px}
+.pro-oline b{color:var(--g);white-space:nowrap}
+.pro-oft{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pro-obtn{background:var(--bei);color:var(--gd);border:1px solid var(--bm);border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.pro-obtn.inv{background:#1e293b;color:#fff;border-color:#1e293b}
+.acc-hero.pro{background:#1e293b}
+.acc-hero.pro .acc-av{font-size:30px}
+.pro-reg{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.8);font-size:12px;margin:0 0 10px;cursor:pointer;line-height:1.4}
+.pro-reg input{accent-color:var(--go);width:18px;height:18px;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -407,7 +455,7 @@ const COUPONS={WELCOME10:{disc:10,min:0},RAMADAN15:{disc:15,min:50},AID20:{disc:
 let S={
   lang:'ar', tab:'home', catF:'all', search:'',
   cart:{}, favs:new Set(),
-  user:null, authMode:'login', authF:{name:'',phone:'',email:'',pass:'',pass2:'',refCode:''},
+  user:null, authMode:'login', authF:{name:'',phone:'',email:'',pass:'',pass2:'',refCode:'',wantPro:false},
   promoType:'daily', modal:null,
   detailId:null, showAI:false, showNotif:false, subPage:null, viewSection:null,
   orderDone:false, lastOrder:null, orderHistory:[],
@@ -417,7 +465,11 @@ let S={
   msgs:[], timerSecs:5400, spend:0,
   referralCode:'', referralCredit:0, referralCreditExpires:null,
   referredBy:null, referralInput:'', useRefCredit:false,
-  myReferrals:[], hasPendingReferee:false
+  myReferrals:[], hasPendingReferee:false,
+  // Mode pro (distributeurs)
+  pro:{acc:null,on:false,tab:'cat',cart:{},prices:{},settings:null,orders:[],ordersLoaded:false,
+       detail:null,search:'',cat:'all',form:{},editing:false,sending:false,done:false,lastOrder:null,
+       note:'',addr:{gov:'',city:'',address:'',phone:''},unavailable:false,_ch:null}
 };
 
 /* ═══════ HELPERS ═══════ */
@@ -510,7 +562,8 @@ function saveS(){
       cart:S.cart, favs:[...S.favs], user:S.user,
       lang:S.lang, spend:S.spend,
       history:S.orderHistory, addrs:S.savedAddresses,
-      df:S.df, msgs:S.msgs
+      df:S.df, msgs:S.msgs,
+      pro:{on:S.pro.on,cart:S.pro.cart,addr:S.pro.addr}
     }));
   }catch(e){}
 }
@@ -526,6 +579,7 @@ function loadS(){
     if(d.addrs)S.savedAddresses=d.addrs;
     if(d.df)S.df=d.df;
     if(d.msgs)S.msgs=d.msgs;
+    if(d.pro){S.pro.on=!!d.pro.on;S.pro.cart=d.pro.cart||{};S.pro.addr=Object.assign(S.pro.addr,d.pro.addr||{});}
   }catch(e){}
 }
 
@@ -580,6 +634,7 @@ function liveSearch(){
 function render(){
   const root=document.getElementById('root');
   if(!S.user){root.innerHTML=renderAuth();saveS();return;}
+  if(S.pro.on&&isPro()){root.innerHTML=renderProApp();saveS();return;}
   const isBack=S.showAI||S.showNotif||S.detailId||S.subPage;
   root.innerHTML=`
     ${renderHeader(isBack)}
@@ -591,6 +646,7 @@ function render(){
         S.subPage==='orders'?renderOrders():
         S.subPage==='favs'?renderFavs():
         S.subPage==='addresses'?renderAddresses():
+        S.subPage==='pro'?renderProLanding():
         S.tab==='home'?renderHome():
         S.tab==='promos'?renderPromos():
         S.tab==='rewards'?renderRewards():
@@ -616,6 +672,7 @@ function renderHeader(isBack){
       <button class="hd-btn back" onclick="S.showAI=false;S.showNotif=false;S.detailId=null;S.subPage=null;render()">
         ← ${T('back')}
       </button>`:`
+      ${proChip()}
       <button class="hd-btn" onclick="S.showAI=!S.showAI;S.showNotif=false;S.detailId=null;render()"
         style="${S.showAI?'background:var(--go);color:var(--gd)':''}">🤖</button>
       <button class="hd-btn" onclick="S.showNotif=!S.showNotif;S.showAI=false;render()">🔔</button>
@@ -798,6 +855,7 @@ function renderHome(){
         <button class="bnr-btn" onclick="S.tab='rewards';render()">${L('التفاصيل','Détails','Details')} ←</button>
       </div>
     </div>
+    ${renderProBanner()}
   </div>
   <div class="sec"><div class="sec-h"><span class="sec-t">${L('التصنيفات','Catégories','Categories')}</span></div></div>
   <div class="cats">${CATS.map(c=>`
@@ -1150,6 +1208,7 @@ function renderAccount(){
     <div class="acc-tier">${tier.icon} ${L(tier.ar,tier.fr,tier.fr)} · −${tier.disc}%</div>
   </div>
   <div class="acc-body">
+    ${renderProEntryRow()}
     <div class="acc-card">
       <div class="acc-row" onclick="S.tab='rewards';render()">
         <span class="acc-icon">🏆</span><span class="acc-label">${T('rewards')}</span>
@@ -1461,6 +1520,8 @@ function renderAuth(){
           oninput="S.authF.phone=this.value.replace(/[^0-9]/g,'').slice(0,8)">
       </div>
       <input class="auth-inp" placeholder="${L('رمز الدعوة (اختياري)','Code parrainage (optionnel)','Referral code (optional)')}" value="${S.authF.refCode||''}" style="text-transform:uppercase;letter-spacing:1px" oninput="S.authF.refCode=this.value.toUpperCase()">
+      <label class="pro-reg"><input type="checkbox" ${S.authF.wantPro?'checked':''} onchange="S.authF.wantPro=this.checked">
+        <span>💼 ${L('أنا تاجر: أريد حساب مهني بأسعار الجملة','Je suis commerçant : je veux un compte pro (prix de gros)','I run a business: I want a pro account (wholesale)')}</span></label>
       `:`
       <input class="auth-inp" placeholder="${L('البريد الإلكتروني أو رقم الهاتف','Email ou numéro de téléphone','Email or phone number')}" oninput="S.authF.email=this.value">
       `}
@@ -1598,6 +1659,7 @@ async function logout(){
   if(db) await db.auth.signOut();
   S.user=null; S.cart={}; S.spend=0; S.orderHistory=[];
   S.favs=new Set(); S.msgs=[];
+  resetPro();
   localStorage.removeItem('nd_v2');
   saveS();
   render();
@@ -1753,6 +1815,8 @@ async function doAuth(){
         }catch(e){console.log('Referral apply error:',e);}
       }
       await loadReferralData();
+      if(S.authF.wantPro)S._openProOnLogin=true;
+      await loadProState();
       toast(L('🎉 تم إنشاء حسابك بنجاح!','🎉 Compte créé!','🎉 Account created!'));
       render();
     }
@@ -1821,6 +1885,8 @@ async function doAuth(){
 
       await loadCart();
       await loadReferralData();
+      if(S.authF.wantPro)S._openProOnLogin=true;
+      await loadProState();
       toast(L('👋 مرحباً بعودتك!','👋 Bon retour!','👋 Welcome back!'));
       render();
     }
@@ -1929,6 +1995,811 @@ async function sendAI(msg){
     S.msgs.push({r:'bot',t,prods});
   }
   render();
+}
+
+/* ═══════════════════════════════════════════════
+   MODE PRO — espace distributeurs (prix de gros)
+═══════════════════════════════════════════════ */
+const PRO_TYPES=[
+  {id:'epicerie',ar:'بقالة / عطّار',fr:'Épicerie',en:'Grocery'},
+  {id:'superette',ar:'مغازة / سوبيرات',fr:'Supérette',en:'Mini-market'},
+  {id:'boucherie',ar:'جزارة / دجاج',fr:'Boucherie / Volailles',en:'Butcher / Poultry'},
+  {id:'restaurant',ar:'مطعم / مقهى',fr:'Restaurant / Café',en:'Restaurant / Café'},
+  {id:'patisserie',ar:'مرطبات / مخبزة',fr:'Pâtisserie / Boulangerie',en:'Bakery / Pastry'},
+  {id:'revendeur',ar:'موزّع / بائع جملة',fr:'Revendeur / Grossiste',en:'Reseller / Wholesaler'},
+  {id:'autre',ar:'آخر',fr:'Autre',en:'Other'}
+];
+const PRO_ST={
+  received:{ar:'تم الاستلام',fr:'Reçue',en:'Received',icon:'📥',bg:'#e3f2fd',c:'#1565c0'},
+  preparing:{ar:'جاري التحضير',fr:'En préparation',en:'Preparing',icon:'👨‍🍳',bg:'#fff3e0',c:'#e65100'},
+  ready:{ar:'جاهزة',fr:'Prête',en:'Ready',icon:'📦',bg:'#e8f5e9',c:'#2e7d32'},
+  out_for_delivery:{ar:'في الطريق',fr:'En livraison',en:'On the way',icon:'🚚',bg:'#ede7f6',c:'#4527a0'},
+  delivered:{ar:'تم التوصيل',fr:'Livrée',en:'Delivered',icon:'✅',bg:'#d8f3dc',c:'#2d6a4f'},
+  cancelled:{ar:'ملغية',fr:'Annulée',en:'Cancelled',icon:'❌',bg:'#ffebee',c:'#e63946'}
+};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const pnum=v=>parseFloat(v)||0;
+const r3=v=>Math.round((parseFloat(v)||0)*1000)/1000;
+const isPro=()=>!!(S.pro.acc&&S.pro.acc.status==='approved');
+const proSet=()=>S.pro.settings||{min_order:0,delivery_fee:0,free_delivery_from:0,stamp_duty:0};
+const proTypeLabel=id=>{const t=PRO_TYPES.find(x=>x.id===id)||PRO_TYPES[PRO_TYPES.length-1];return L(t.ar,t.fr,t.en);};
+const proStLabel=s=>{const x=PRO_ST[s]||PRO_ST.received;return L(x.ar,x.fr,x.en);};
+const proName=p=>S.lang==='ar'?p.ar:p.fr;
+// isole un fragment gauche-à-droite (unités, quantités, matricule) dans l'interface en arabe
+const bdi=s=>'<bdi dir="ltr">'+s+'</bdi>';
+// phrase en français/anglais : lue de gauche à droite dans la mise en page arabe
+const ltr=s=>S.lang==='ar'?s:'<span dir="ltr">'+s+'</span>';
+
+/* ── Prix ── */
+function proTiers(pp){
+  return (Array.isArray(pp&&pp.tiers)?pp.tiers:[])
+    .map(t=>({min:Math.floor(pnum(t.min_qty)),price:pnum(t.price)}))
+    .filter(t=>t.min>0&&t.price>0)
+    .sort((a,b)=>a.min-b.min);
+}
+// même règle que la fonction SQL : le plus bas des paliers atteints
+function proUnitPrice(pp,qty){
+  let p=pnum(pp.price);
+  proTiers(pp).forEach(t=>{if(qty>=t.min&&t.price<p)p=t.price;});
+  return p;
+}
+function proNextTier(pp,qty){
+  const cur=proUnitPrice(pp,qty);
+  return proTiers(pp).find(t=>t.min>qty&&t.price<cur)||null;
+}
+function proProds(){return PRODS.filter(p=>{const pp=S.pro.prices[p.id];return pp&&pp.is_active!==false;});}
+function proUnit(p){const pp=S.pro.prices[p.id];return (pp&&pp.unit&&String(pp.unit).trim())?String(pp.unit).trim():p.u;}
+function proMinQty(p){return Math.max(1,parseInt(S.pro.prices[p.id]&&S.pro.prices[p.id].min_qty)||1);}
+const proCartCount=()=>Object.keys(S.pro.cart).filter(id=>S.pro.prices[id]).length;
+function proCartLines(){
+  return Object.entries(S.pro.cart).map(([id,q])=>{
+    const p=PRODS.find(x=>x.id===id), pp=S.pro.prices[id];
+    if(!p||!pp||pp.is_active===false||!q)return null;
+    const unit=proUnitPrice(pp,q);
+    return {id,p,pp,q,unit,total:r3(unit*q)};
+  }).filter(Boolean);
+}
+function proTotals(){
+  const lines=proCartLines(), st=proSet();
+  const sub=r3(lines.reduce((a,l)=>a+l.total,0));
+  const freeFrom=pnum(st.free_delivery_from);
+  const fee=lines.length?((freeFrom>0&&sub>=freeFrom)?0:pnum(st.delivery_fee)):0;
+  const stamp=lines.length?pnum(st.stamp_duty):0;
+  return {lines,sub,fee,stamp,total:r3(sub+fee+stamp),min:pnum(st.min_order),freeFrom};
+}
+
+/* ── Chargement / temps réel ── */
+async function loadProState(){
+  if(!db||!S.user?.id){S.pro.acc=null;return;}
+  try{
+    const{data:acc,error}=await db.from('pro_accounts').select('*').eq('user_id',S.user.id).maybeSingle();
+    if(error){console.log('Mode pro indisponible:',error.message);S.pro.unavailable=true;S.pro.on=false;return;}
+    S.pro.unavailable=false;
+    S.pro.acc=acc||null;
+    const{data:st}=await db.from('pro_settings').select('*').eq('id',1).maybeSingle();
+    if(st)S.pro.settings=st;
+    if(isPro())await loadProPrices();
+    else{S.pro.on=false;S.pro.prices={};}
+    if(S.pro.acc)subscribePro();
+    if(S._openProOnLogin){
+      S._openProOnLogin=false;
+      if(isPro()){S.pro.on=true;S.pro.tab='cat';}
+      else{S.subPage='pro';proPrefillForm();}
+    }
+  }catch(e){console.log('Pro load error:',e);}
+}
+async function loadProPrices(){
+  if(!db)return;
+  try{
+    const{data,error}=await db.from('pro_prices').select('*').eq('is_active',true);
+    if(error)throw error;
+    S.pro.prices={};
+    (data||[]).forEach(r=>{S.pro.prices[r.product_id]=r;});
+    Object.keys(S.pro.cart).forEach(id=>{if(!S.pro.prices[id]||!PRODS.find(p=>p.id===id))delete S.pro.cart[id];});
+  }catch(e){console.log('Pro prices error:',e);}
+}
+async function loadProOrders(){
+  if(!db||!S.user?.id)return;
+  try{
+    const{data,error}=await db.from('pro_orders').select('*, pro_order_items(*)')
+      .eq('user_id',S.user.id).order('created_at',{ascending:false}).limit(50);
+    if(error)throw error;
+    S.pro.orders=data||[];
+  }catch(e){console.log('Pro orders error:',e);}
+  S.pro.ordersLoaded=true;
+}
+function subscribePro(){
+  if(!db||!S.user?.id||S.pro._ch)return;
+  try{
+    S.pro._ch=db.channel('my-pro-'+S.user.id)
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'pro_accounts',filter:`user_id=eq.${S.user.id}`},async payload=>{
+        const before=S.pro.acc&&S.pro.acc.status;
+        S.pro.acc=Object.assign({},S.pro.acc||{},payload.new);
+        if(payload.new.status==='approved'&&before!=='approved'){
+          await loadProPrices();
+          toast(L('تم تفعيل حسابك المهني!','Compte pro activé !','Pro account activated!'),'🎉');
+        }
+        if(payload.new.status!=='approved')S.pro.on=false;
+        render();
+      })
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'pro_orders',filter:`user_id=eq.${S.user.id}`},payload=>{
+        const o=S.pro.orders.find(x=>x.id===payload.new.id);
+        const prev=o&&o.status;
+        if(o)Object.assign(o,payload.new);
+        if(payload.new.status!==prev&&PRO_ST[payload.new.status])
+          toast(`${payload.new.order_number} — ${proStLabel(payload.new.status)}`,PRO_ST[payload.new.status].icon);
+        if(S.pro.on)render();
+      })
+      .subscribe();
+  }catch(e){console.log('Pro realtime error:',e);}
+}
+function resetPro(){
+  if(S.pro._ch&&db){try{db.removeChannel(S.pro._ch);}catch(e){}}
+  S.pro=Object.assign(S.pro,{acc:null,on:false,tab:'cat',cart:{},prices:{},orders:[],ordersLoaded:false,detail:null,done:false,lastOrder:null,editing:false,_ch:null});
+}
+
+/* ── Entrée dans l'espace pro ── */
+function proPrefillForm(){
+  const a=S.pro.acc;
+  S.pro.form={
+    business_name:a?.business_name||'',business_type:a?.business_type||'epicerie',
+    contact_name:a?.contact_name||S.user?.name||'',phone:a?.phone||S.user?.phone||'',
+    governorate:a?.governorate||'Sousse',city:a?.city||'',address:a?.address||'',
+    tax_id:a?.tax_id||'',note:a?.note||''
+  };
+}
+function openPro(){
+  S.showAI=false;S.showNotif=false;S.detailId=null;
+  if(isPro()){S.pro.on=true;S.pro.tab='cat';S.pro.detail=null;S.subPage=null;render();return;}
+  S.subPage='pro';S.pro.editing=false;proPrefillForm();navPush();render();
+}
+function exitPro(){S.pro.on=false;S.pro.detail=null;S.tab='home';S.subPage=null;render();}
+function proTab(t){
+  if(t!=='cart')S.pro.done=false;
+  if(t==='orders')S.pro.ordersLoaded=false;
+  S.pro.tab=t;S.pro.detail=null;render();
+}
+
+/* ── Panier pro ── */
+function keepScroll(fn){const ps=document.getElementById('ps');const y=ps?ps.scrollTop:0;fn();requestAnimationFrame(()=>{const p2=document.getElementById('ps');if(p2)p2.scrollTop=y;});}
+function proAdd(id){
+  const p=PRODS.find(x=>x.id===id);if(!p||!S.pro.prices[id])return;
+  const cur=S.pro.cart[id]||0;
+  S.pro.cart[id]=cur?cur+1:proMinQty(p);
+  keepScroll(render);
+}
+function proSub(id){
+  const p=PRODS.find(x=>x.id===id),min=p?proMinQty(p):1,cur=S.pro.cart[id]||0;
+  if(cur-1<min)delete S.pro.cart[id];else S.pro.cart[id]=cur-1;
+  keepScroll(render);
+}
+function proSetQty(id,v){
+  const p=PRODS.find(x=>x.id===id);if(!p)return;
+  const q=parseInt(String(v).replace(/[^0-9]/g,''))||0;
+  if(q<=0)delete S.pro.cart[id];
+  else{
+    const min=proMinQty(p);
+    if(q<min)toast(`${proName(p)} : ${L('الحد الأدنى','minimum','minimum')} ${min}`,'ℹ️');
+    S.pro.cart[id]=Math.max(q,min);
+  }
+  keepScroll(render);
+}
+
+/* ── Demande de compte pro ── */
+async function submitProRequest(){
+  const f=S.pro.form;
+  if(!f.business_name||f.business_name.trim().length<2){toast(L('أدخل اسم المحل','Entrez le nom du commerce','Enter the business name'),'⚠️');return;}
+  const phone=String(f.phone||'').replace(/[^0-9]/g,'');
+  if(phone.length!==8){toast(L('أدخل رقم هاتف صحيح (8 أرقام)','Numéro invalide (8 chiffres)','Invalid phone (8 digits)'),'⚠️');return;}
+  if(!String(f.city||'').trim()||!String(f.address||'').trim()){toast(L('أدخل المدينة والعنوان','Entrez la ville et l\'adresse','Enter city and address'),'⚠️');return;}
+  if(!db||!S.user?.id){toast(L('لا يوجد اتصال بالسيرفر','Pas de connexion serveur','No server connection'),'⚠️');return;}
+  S.pro.sending=true;render();
+  try{
+    const{data,error}=await db.rpc('request_pro_account',{
+      p_business_name:f.business_name.trim(),p_business_type:f.business_type||'autre',
+      p_contact_name:(f.contact_name||'').trim(),p_phone:phone,p_tax_id:(f.tax_id||'').trim(),
+      p_governorate:(f.governorate||'').trim(),p_city:f.city.trim(),p_address:f.address.trim(),p_note:(f.note||'').trim()
+    });
+    if(error)throw error;
+    S.pro.acc=data;S.pro.editing=false;
+    subscribePro();
+    toast(L('تم إرسال طلبك! سنتصل بك قريباً','Demande envoyée ! Nous vous contacterons','Request sent! We will contact you'),'✅');
+  }catch(e){
+    const m=e.message||'';
+    toast(m.includes('ALREADY_PROCESSED')?L('طلبك تمت معالجته مسبقاً','Votre demande a déjà été traitée','Your request was already processed'):L('خطأ: ','Erreur : ','Error: ')+m,'⚠️');
+  }
+  S.pro.sending=false;render();
+}
+
+/* ── Commande pro ── */
+async function placeProOrder(){
+  const t=proTotals(),a=S.pro.addr;
+  if(!t.lines.length||S.pro.sending)return;
+  if(t.min>0&&t.sub<t.min){toast(L('الحد الأدنى للطلب ','Minimum de commande : ','Minimum order: ')+fp(t.min),'⚠️');return;}
+  if(!String(a.city||'').trim()||!String(a.address||'').trim()){toast(L('أدخل المدينة والعنوان','Entrez la ville et l\'adresse','Enter city and address'),'⚠️');return;}
+  if(!a.phone||a.phone.length!==8){toast(L('أدخل رقم هاتف صحيح (8 أرقام)','Entrez un numéro valide (8 chiffres)','Enter a valid phone (8 digits)'),'⚠️');return;}
+  if(!db){toast(L('لا يوجد اتصال بالسيرفر','Pas de connexion serveur','No server connection'),'⚠️');return;}
+  S.pro.sending=true;render();
+  try{
+    const{data,error}=await db.rpc('checkout_pro',{
+      p_items:t.lines.map(l=>({product_id:l.id,qty:l.q})),
+      p_governorate:(a.gov||'').trim(),p_city:a.city.trim(),p_address:a.address.trim(),
+      p_phone:a.phone,p_notes:(S.pro.note||'').trim()||null
+    });
+    if(error)throw error;
+    S.pro.lastOrder=data;S.pro.cart={};S.pro.note='';S.pro.done=true;S.pro.ordersLoaded=false;
+    toast(L('تم تسجيل طلبك!','Commande enregistrée !','Order placed!'),'✅');
+  }catch(e){proOrderError(e.message||'');}
+  S.pro.sending=false;render();
+}
+function proOrderError(m){
+  const name=id=>{const p=PRODS.find(x=>x.id===id);return p?proName(p):'';};
+  if(m.startsWith('MIN_ORDER:'))return toast(L('الحد الأدنى للطلب ','Minimum de commande : ','Minimum order: ')+fp(pnum(m.split(':')[1])),'⚠️');
+  if(m.startsWith('MIN_QTY:')){const parts=m.split(':');return toast(`${name(parts[1])} : ${L('الحد الأدنى','minimum','minimum')} ${parts[2]}`,'⚠️');}
+  if(m.startsWith('PRODUCT_UNAVAILABLE:')){
+    const id=m.split(':')[1],n=name(id);delete S.pro.cart[id];loadProPrices().then(render);
+    return toast(`${n||L('منتج','Un produit','A product')} ${L('لم يعد متوفراً','n\'est plus disponible','is no longer available')}`,'⚠️');
+  }
+  if(m.includes('PRO_NOT_APPROVED')){loadProState().then(render);return toast(L('حسابك المهني غير مفعّل','Votre compte pro n\'est pas actif','Your pro account is not active'),'⚠️');}
+  if(m.includes('MISSING_ADDRESS'))return toast(L('أدخل العنوان والهاتف','Entrez l\'adresse et le téléphone','Enter address and phone'),'⚠️');
+  console.log('checkout_pro error:',m);
+  toast(L('خطأ في الطلب','Erreur lors de la commande','Order error'),'⚠️');
+}
+function proReorder(oid){
+  const o=S.pro.orders.find(x=>x.id===oid);if(!o)return;
+  let n=0;
+  (o.pro_order_items||[]).forEach(it=>{
+    const p=PRODS.find(x=>x.id===it.product_id);
+    if(p&&S.pro.prices[it.product_id]){S.pro.cart[it.product_id]=Math.max((S.pro.cart[it.product_id]||0)+it.quantity,proMinQty(p));n++;}
+  });
+  if(!n){toast(L('المنتجات غير متوفرة حالياً','Produits indisponibles pour le moment','Products currently unavailable'),'⚠️');return;}
+  S.pro.tab='cart';S.pro.done=false;
+  toast(L('تمت إضافة المنتجات!','Produits ajoutés !','Products added!'),'✅');
+  render();
+}
+function proShowInvoice(oid){
+  const o=S.pro.orders.find(x=>x.id===oid);if(!o||!o.invoice_number)return;
+  showInvoice(o,null,{print:'🖨️ '+L('طباعة / PDF','Imprimer / PDF','Print / PDF'),close:'✕ '+L('إغلاق','Fermer','Close')});
+  navPush();
+}
+
+/* ── Points d'entrée en mode particulier ── */
+function proChip(){
+  if(S.pro.unavailable||!db||!S.user?.id)return '';
+  return `<button class="hd-btn pro-chip" onclick="openPro()">${isPro()?'💼 PRO':'PRO'}</button>`;
+}
+function renderProBanner(){
+  if(S.pro.unavailable||!db)return '';
+  const st=S.pro.acc&&S.pro.acc.status;
+  const cta=isPro()?L('ادخل للفضاء المهني','Ouvrir l\'espace pro','Open pro space'):st==='pending'?L('طلبك قيد المراجعة','Demande en cours','Request pending'):L('اطلب حساب مهني','Demander un compte pro','Request a pro account');
+  return `<div class="bnr pro-bnr" onclick="openPro()">
+    <div class="bnr-badge">💼 ${L('للتجار','Pour les pros','For businesses')}</div>
+    <div class="bnr-title">${L('عندك محل؟ اشري بالجملة','Commerçant ? Achetez en gros','Own a shop? Buy wholesale')}</div>
+    <div class="bnr-sub">${L('أسعار متدرّجة · فاتورة · الدفع عند الاستلام','Prix dégressifs · facture · paiement à la livraison','Tiered prices · invoice · cash on delivery')}</div>
+    <button class="bnr-btn">${cta} ←</button>
+  </div>`;
+}
+function renderProEntryRow(){
+  if(S.pro.unavailable||!db)return '';
+  const st=S.pro.acc&&S.pro.acc.status;
+  const pill=!st?`<span class="pill pill-o">${L('جديد','Nouveau','New')}</span>`:
+    st==='pending'?`<span class="pill pill-o">⏳ ${L('قيد المراجعة','En attente','Pending')}</span>`:
+    st==='approved'?`<span class="pill pill-g">✅ ${L('مفعّل','Actif','Active')}</span>`:
+    st==='rejected'?`<span class="pill pill-r">${L('مرفوض','Refusé','Rejected')}</span>`:
+    `<span class="pill pill-r">${L('موقوف','Suspendu','Suspended')}</span>`;
+  return `<div class="acc-card">
+    <div class="acc-row" onclick="openPro()">
+      <span class="acc-icon">💼</span>
+      <span class="acc-label">${isPro()?L('الوضع المهني (أسعار الجملة)','Mode pro (prix de gros)','Pro mode (wholesale)'):L('الفضاء المهني للتجار','Espace pro — commerçants','Pro space — businesses')}</span>
+      ${pill}<span style="font-size:12px;color:var(--ts)">‹</span>
+    </div>
+  </div>`;
+}
+
+/* ── Page de présentation + demande ── */
+function renderProLanding(){
+  const a=S.pro.acc,st=a&&a.status,set=proSet();
+  const showForm=!a||(S.pro.editing&&st!=='approved'&&st!=='suspended');
+  const bens=[
+    ['🏷️',L('أسعار متدرّجة','Prix dégressifs','Tiered prices'),L('كل ما تكثّر الكمية ينقص السعر','Plus vous prenez, moins c\'est cher','The more you buy, the less you pay')],
+    ['📱',L('طلب سريع','Commande rapide','Quick ordering'),L('من التطبيق في دقيقة','Depuis l\'app en une minute','From the app in a minute')],
+    ['🧾',L('فاتورة','Facture','Invoice'),L('تُسلَّم مع السلعة','Remise avec la marchandise','Delivered with the goods')],
+    ['💵',L('الدفع عند الاستلام','Paiement à la livraison','Cash on delivery'),L('بدون دفع مسبق','Aucun paiement en ligne','No online payment')]
+  ];
+  return `
+  <div class="sub-hd">
+    <button class="back-btn" onclick="S.subPage=null;S.pro.editing=false;render()">←</button>
+    <span class="sub-title">💼 ${L('الفضاء المهني','Espace pro','Pro space')}</span><span></span>
+  </div>
+  <div class="pro-hero">
+    <div class="pro-hero-t">💼 ${L('أسعار الجملة للمحلات','Prix de gros pour les commerçants','Wholesale prices for shops')}</div>
+    <div class="pro-hero-s">${ltr(L('بقالة، مغازة، مطعم... اطلب بالجملة من نكهة الدار وتوصلك السلعة مع الفاتورة.','Épiceries, supérettes, restaurants… commandez en gros chez <bdi>نكهة الدار</bdi> et recevez la marchandise avec la facture.','Groceries, mini-markets, restaurants… order wholesale and receive your goods with an invoice.'))}</div>
+  </div>
+  <div class="pro-benefits">${bens.map(b=>`<div class="pro-ben"><div class="pro-ben-i">${b[0]}</div><div class="pro-ben-t">${b[1]}</div><div class="pro-ben-d">${b[2]}</div></div>`).join('')}</div>
+  ${pnum(set.min_order)>0?`<div class="pro-info">ℹ️ ${L('الحد الأدنى للطلب','Minimum de commande','Minimum order')} : <b>${fp(pnum(set.min_order))}</b></div>`:''}
+  ${showForm?renderProForm():renderProStatus()}`;
+}
+function renderProStatus(){
+  const a=S.pro.acc,st=a.status;
+  const info=`<div class="pro-recap">
+    <div><b>${esc(a.business_name)}</b> · ${proTypeLabel(a.business_type)}</div>
+    <div>${esc([a.address,a.city,a.governorate].filter(Boolean).join(', '))}</div>
+    <div>${ltr(`📞 ${bdi('+216 '+esc(a.phone||''))}${a.tax_id?` · MF ${bdi(esc(a.tax_id))}`:''}`)}</div>
+  </div>`;
+  if(st==='approved')return `<div class="pro-status approved">
+      <div style="font-size:15px;font-weight:900">✅ ${L('حسابك المهني مفعّل','Votre compte pro est actif','Your pro account is active')}</div>${info}
+      <button class="ck-btn" onclick="openPro()">💼 ${L('الدخول للوضع المهني','Passer en mode pro','Switch to pro mode')}</button>
+    </div><div style="height:80px"></div>`;
+  if(st==='pending')return `<div class="pro-status pending">
+      <div style="font-size:15px;font-weight:900">⏳ ${L('طلبك قيد المراجعة','Demande en cours de validation','Request under review')}</div>
+      <div style="margin-top:4px">${ltr(L('سنتصل بك لتأكيد حسابك.','Nous vous appelons pour valider votre compte.','We will call you to validate your account.'))}</div>${info}
+      <button class="ck-btn" style="background:var(--wh);color:var(--gd);border:1.5px solid var(--bm)" onclick="S.pro.editing=true;proPrefillForm();render()">✏️ ${L('تعديل الطلب','Modifier ma demande','Edit my request')}</button>
+    </div><div style="height:80px"></div>`;
+  if(st==='rejected')return `<div class="pro-status rejected">
+      <div style="font-size:15px;font-weight:900">❌ ${L('لم يتم قبول طلبك حالياً','Demande non acceptée pour le moment','Request not accepted for now')}</div>
+      ${a.admin_note?`<div style="margin-top:6px">📝 ${esc(a.admin_note)}</div>`:''}${info}
+      <button class="ck-btn" onclick="S.pro.editing=true;proPrefillForm();render()">🔁 ${L('إعادة إرسال الطلب','Renvoyer une demande','Send again')}</button>
+    </div><div style="height:80px"></div>`;
+  return `<div class="pro-status rejected">
+      <div style="font-size:15px;font-weight:900">⏸️ ${L('الحساب المهني موقوف','Compte pro suspendu','Pro account suspended')}</div>
+      ${a.admin_note?`<div style="margin-top:6px">📝 ${esc(a.admin_note)}</div>`:''}
+      <div style="margin-top:6px">${ltr(L('اتصل بنا لمزيد من المعلومات.','Contactez-nous pour plus d\'informations.','Contact us for more information.'))}</div>
+    </div><div style="height:80px"></div>`;
+}
+function renderProForm(){
+  const f=S.pro.form||{};
+  const inp=(k,ph,extra)=>`<input class="fi" value="${esc(f[k])}" placeholder="${ph}" oninput="S.pro.form.${k}=this.value" ${extra||''}>`;
+  return `<div class="pro-form">
+    <div style="font-size:15px;font-weight:900;margin-bottom:4px">📝 ${L('طلب حساب مهني','Demande de compte pro','Pro account request')}</div>
+    <div style="font-size:11px;color:var(--ts);margin-bottom:12px">${ltr(L('نراجع طلبك ونتصل بك في أقرب وقت.','Nous étudions votre demande et vous appelons rapidement.','We review your request and call you shortly.'))}</div>
+    <div class="fg"><div class="fl">${L('اسم المحل','Nom du commerce','Business name')} *</div>${inp('business_name',L('مثال: عطرية السلام','ex : Épicerie Salem','e.g. Salem Grocery'))}</div>
+    <div class="fg"><div class="fl">${L('نوع النشاط','Type de commerce','Business type')}</div>
+      <select class="fs" onchange="S.pro.form.business_type=this.value">${PRO_TYPES.map(t=>`<option value="${t.id}" ${f.business_type===t.id?'selected':''}>${L(t.ar,t.fr,t.en)}</option>`).join('')}</select></div>
+    <div class="fg"><div class="fl">${L('اسم المسؤول','Nom du responsable','Contact name')}</div>${inp('contact_name',T('name'))}</div>
+    <div class="fg"><div class="fl">${T('phone')} *</div>
+      <div style="position:relative"><span class="pro-pfx">+216</span>
+      <input class="fi" type="tel" maxlength="8" style="padding-right:52px" value="${esc(f.phone)}" placeholder="XX XXX XXX" oninput="S.pro.form.phone=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div></div>
+    <div class="fg"><div class="fl">${T('gov')}</div>${inp('governorate','Sousse')}</div>
+    <div class="fg"><div class="fl">${T('city')} *</div>${inp('city',L('مثال: مساكن','ex : Msaken','e.g. Msaken'))}</div>
+    <div class="fg"><div class="fl">${L('عنوان المحل','Adresse du commerce','Business address')} *</div>${inp('address',T('street'))}</div>
+    <div class="fg"><div class="fl">${L('المعرف الجبائي (للفاتورة)','Matricule fiscal (pour la facture)','Tax ID (for the invoice)')}</div>${inp('tax_id','1234567/A/M/000','dir="ltr" style="text-align:left"')}</div>
+    <div class="fg"><div class="fl">${L('ملاحظة (اختياري)','Message (optionnel)','Message (optional)')}</div>
+      <textarea class="fi" rows="2" placeholder="${L('المنتجات اللي تحتاجها، الكميات...','Produits recherchés, quantités…','Products you need, quantities…')}" oninput="S.pro.form.note=this.value">${esc(f.note)}</textarea></div>
+    <button class="confirm-btn" ${S.pro.sending?'disabled style="opacity:.6"':''} onclick="submitProRequest()">${S.pro.sending?'⏳':'📤'} ${L('إرسال الطلب','Envoyer ma demande','Send my request')}</button>
+    ${S.pro.editing?`<button class="confirm-btn" style="background:var(--bei);color:var(--gd);margin-top:8px" onclick="S.pro.editing=false;render()">${L('إلغاء','Annuler','Cancel')}</button>`:''}
+  </div>`;
+}
+
+/* ── Application en mode pro ── */
+function renderProApp(){
+  return `${renderProHeader()}
+    <div class="ps" id="ps">${S.pro.detail?renderProDetail():
+      S.pro.tab==='cart'?renderProCart():
+      S.pro.tab==='orders'?renderProOrders():
+      S.pro.tab==='account'?renderProAccount():renderProCatalog()}</div>
+    ${S.pro.detail?'':renderProNav()}`;
+}
+function renderProHeader(){
+  const c=proCartCount();
+  return `<div class="hd pro">
+    <div class="hd-logo" onclick="S.pro.detail=null;proTab('cat')">
+      <div class="hd-mark"><img src="/icon-192.png" alt="نكهة الدار"></div>
+      <div><div class="hd-title">نكهة الدار <span class="pro-badge">PRO</span></div><div class="hd-sub">${L('أسعار الجملة','PRIX DE GROS','WHOLESALE')}</div></div>
+    </div>
+    <div class="hd-actions">${S.pro.detail?`
+      <button class="hd-btn back" onclick="S.pro.detail=null;render()">← ${T('back')}</button>`:`
+      <button class="pro-switch" onclick="exitPro()">👤 ${L('عادي','Particulier','Personal')}</button>
+      <button class="hd-btn cart-badge" onclick="proTab('cart')">🛒${c>0?`<span class="cart-cnt">${c}</span>`:''}</button>`}
+    </div>
+  </div>`;
+}
+function renderProNav(){
+  const c=proCartCount();
+  return `<div class="bn pro">${[
+    {id:'cat',e:'🏪',l:L('الكتالوج','Catalogue','Catalog')},
+    {id:'cart',e:'🛒',l:T('cart')},
+    {id:'orders',e:'📦',l:L('طلباتي','Commandes','Orders')},
+    {id:'account',e:'💼',l:L('حسابي','Compte','Account')}
+  ].map(t=>`<button class="ni ${S.pro.tab===t.id?'active':''}" onclick="proTab('${t.id}')">
+      <span class="ni-ic">${t.e}</span><span class="ni-lb">${t.l}</span>
+      ${t.id==='cart'&&c>0?`<span class="ni-bd">${c}</span>`:''}
+    </button>`).join('')}</div>`;
+}
+function proFiltered(){
+  let list=proProds();
+  const raw=(S.pro.search||'').trim(),q=raw.toLowerCase();
+  if(q)list=list.filter(p=>p.ar.includes(raw)||p.fr.toLowerCase().includes(q));
+  else if(S.pro.cat!=='all')list=list.filter(p=>p.cat===S.pro.cat);
+  return list;
+}
+function renderProCatalog(){
+  const all=proProds(),set=proSet(),a=S.pro.acc;
+  const cats=CATS.filter(c=>c.id==='all'||all.some(p=>p.cat===c.id));
+  const infos=[];
+  if(pnum(set.min_order)>0)infos.push(`${L('الحد الأدنى','Minimum','Minimum')} ${fp(pnum(set.min_order))}`);
+  infos.push(pnum(set.delivery_fee)>0?`${T('delfee')} ${fp(pnum(set.delivery_fee))}${pnum(set.free_delivery_from)>0?` · ${L('مجاني ابتداءً من','offerte dès','free from')} ${fp(pnum(set.free_delivery_from))}`:''}`:L('توصيل مجاني','Livraison offerte','Free delivery'));
+  return `
+  <div class="pro-hero">
+    <div class="pro-hero-t">💼 ${esc(a.business_name)}</div>
+    <div class="pro-hero-s">${infos.join(' · ')}<br>💵 ${L('الدفع عند الاستلام · 🧾 الفاتورة مع السلعة','Paiement à la livraison · 🧾 facture avec la marchandise','Cash on delivery · 🧾 invoice with the goods')}</div>
+  </div>
+  <div class="srch" style="background:transparent;border:none;padding-bottom:4px"><div class="srch-inner"><span>🔍</span>
+    <input placeholder="${T('search')}" value="${esc(S.pro.search)}" oninput="S.pro.search=this.value;proLiveSearch()">
+  </div></div>
+  ${all.length?`<div class="cat-nav">${cats.map(c=>`<button class="cat-nav-btn ${S.pro.cat===c.id?'active':''}" onclick="S.pro.cat='${c.id}';S.pro.search='';render()">${c.e&&c.e.length<=4?c.e+' ':''}${c[S.lang]||c.fr}</button>`).join('')}</div>`:''}
+  <div id="pro-results">${renderProResults()}</div>`;
+}
+function renderProResults(){
+  if(!proProds().length)return `<div class="cart-empty">
+    <div style="font-size:54px">📦</div>
+    <div style="font-weight:700;color:var(--tm);margin-top:8px">${L('الكتالوج المهني قيد التحضير','Le catalogue pro est en préparation','The pro catalog is being prepared')}</div>
+    <div style="font-size:12px;color:var(--ts);margin-top:6px">${L('سنعلمك عند إضافة الأسعار','Nous vous prévenons dès que les prix sont en ligne','We will let you know when prices are online')}</div>
+  </div>`;
+  const list=proFiltered();
+  if(!list.length)return `<div style="text-align:center;padding:30px;color:var(--ts)">${L('لا توجد نتائج','Aucun résultat','No results')}</div>`;
+  return `<div class="pg" style="padding-top:8px;padding-bottom:20px">${list.map(pcPro).join('')}</div>`;
+}
+function proLiveSearch(){const c=document.getElementById('pro-results');if(c)c.innerHTML=renderProResults();else render();}
+function pcPro(p){
+  const pp=S.pro.prices[p.id],q=S.pro.cart[p.id]||0,min=proMinQty(p);
+  const ref=Math.max(q,min),price=proUnitPrice(pp,ref),nx=proNextTier(pp,ref);
+  return `<div class="pc" onclick="S.pro.detail='${p.id}';navPush();render()">
+    <div class="pc-img">${pimg(p.e)}
+      ${proTiers(pp).length?`<span class="pc-disc pro-tag">${L('جملة','Dégressif','Tiered')}</span>`:''}
+    </div>
+    <div class="pc-body">
+      <div class="pc-name">${proName(p)}</div>
+      <div class="pc-unit">${bdi(esc(proUnit(p))+(min>1?` · min ${min}`:''))}</div>
+      <div class="pc-row">
+        <span class="pc-price">${fp(price)}</span>
+        <button class="add-btn ${q?'in':''}" onclick="event.stopPropagation();proAdd('${p.id}')">${q||'+'}</button>
+      </div>
+      ${nx?`<div class="pro-tier">${ltr(`${L('ابتداءً من','dès','from')} ${nx.min} : ${fp(nx.price)}`)}</div>`:''}
+    </div>
+  </div>`;
+}
+function renderProDetail(){
+  const p=PRODS.find(x=>x.id===S.pro.detail),pp=p&&S.pro.prices[p.id];
+  if(!p||!pp){S.pro.detail=null;return renderProCatalog();}
+  const q=S.pro.cart[p.id]||0,min=proMinQty(p),effQ=q||min,unit=proUnitPrice(pp,effQ);
+  const bps=[...new Set([min,...proTiers(pp).map(t=>Math.max(t.min,min))])].sort((a,b)=>a-b);
+  const rows=[];
+  bps.forEach((b,i)=>{
+    const r={from:b,to:bps[i+1]?bps[i+1]-1:null,price:proUnitPrice(pp,b)},last=rows[rows.length-1];
+    if(last&&last.price===r.price)last.to=r.to;else rows.push(r);
+  });
+  const nx=proNextTier(pp,effQ);
+  return `<div>
+    <div class="pd-img">${pimg(p.e)}</div>
+    <div class="pd-body">
+      <div class="pd-name">${proName(p)}</div>
+      <div class="pd-unit">${ltr(`${L('الوحدة','Unité','Unit')} : <b>${bdi(esc(proUnit(p)))}</b>${min>1?` · ${L('الحد الأدنى','minimum','minimum')} ${min}`:''}`)}</div>
+      <div class="pd-price-row"><span class="pd-price">${fp(unit)}</span><span style="font-size:12px;color:var(--ts)">${bdi('/ '+esc(proUnit(p)))}</span></div>
+      ${rows.length>1?`<div class="pd-sec">🏷️ ${L('السعر حسب الكمية','Prix selon la quantité','Price by quantity')}</div>
+      <div class="pro-tiers">${rows.map(r=>`<div class="pro-tiers-row ${effQ>=r.from&&(r.to===null||effQ<=r.to)?'on':''}">
+        <span>${bdi((r.to===null?r.from+'+':r.from===r.to?r.from:r.from+' – '+r.to)+' × '+esc(proUnit(p)))}</span><span>${fp(r.price)}</span></div>`).join('')}</div>`:''}
+      ${nx?`<div class="pro-note">${ltr(`💡 ${L('أضف','Ajoutez','Add')} ${nx.min-effQ} ${L('لتدفع','pour payer','to pay')} ${bdi(fp(nx.price)+' / '+esc(proUnit(p)))}`)}</div>`:''}
+      ${(S.lang==='ar'?p.dar:p.dfr)?`<div class="pd-sec">${T('desc')}</div><div class="pd-desc">${S.lang==='ar'?p.dar:p.dfr}</div>`:''}
+    </div>
+    <div class="pd-footer">
+      <div class="pd-qty">
+        <button class="qb" onclick="proSub('${p.id}')">−</button>
+        <input class="pro-qinp" type="number" inputmode="numeric" min="0" value="${q}" onchange="proSetQty('${p.id}',this.value)">
+        <button class="qb" onclick="proAdd('${p.id}')">+</button>
+      </div>
+      ${q?`<div style="flex:1;text-align:center;font-size:14px;font-weight:900;color:var(--g)">${fp(r3(unit*q))}</div>
+      <button class="pd-add" style="flex:0 0 auto;padding:12px 16px" onclick="S.pro.detail=null;proTab('cart')">🛒 ${T('cart')}</button>`:
+      `<button class="pd-add" onclick="proAdd('${p.id}')">${T('addcart')}</button>`}
+    </div>
+  </div>`;
+}
+function renderProCart(){
+  if(S.pro.done&&S.pro.lastOrder)return renderProSuccess();
+  const t=proTotals(),a=S.pro.acc,ad=S.pro.addr;
+  if(!t.lines.length)return `<div class="cart-empty">
+    <div style="font-size:60px;margin-bottom:12px">🛒</div>
+    <div style="font-size:15px;font-weight:700;color:var(--tm)">${T('empty')}</div>
+    <button class="ck-btn" style="max-width:220px;margin:16px auto 0;display:block" onclick="proTab('cat')">${L('تصفح الكتالوج','Voir le catalogue','Browse catalog')}</button>
+  </div>`;
+  if(!ad.city&&!ad.address){ad.gov=a.governorate||'Sousse';ad.city=a.city||'';ad.address=a.address||'';}
+  if(!ad.phone)ad.phone=a.phone||S.user.phone||'';
+  const below=t.min>0&&t.sub<t.min;
+  return `<div class="cart-wrap">
+    ${below?`<div class="pro-note">${ltr(`⚠️ ${L('الحد الأدنى للطلب','Minimum de commande','Minimum order')} ${fp(t.min)} — ${L('باقي','encore','still')} <b>${fp(r3(t.min-t.sub))}</b>`)}</div>`:''}
+    ${!below&&t.freeFrom>0&&t.sub<t.freeFrom&&t.fee>0?`<div class="gift-notice">${ltr(`🚚 ${L('باقي','Plus que','Only')} <b>${fp(r3(t.freeFrom-t.sub))}</b> ${L('للتوصيل المجاني','pour la livraison offerte','for free delivery')}`)}</div>`:''}
+    ${t.lines.map(l=>{const nx=proNextTier(l.pp,l.q);return `
+    <div class="ci">
+      <div class="ci-img" onclick="S.pro.detail='${l.id}';navPush();render()">${pimg(l.p.e)}</div>
+      <div class="ci-body">
+        <div class="ci-name">${proName(l.p)}</div>
+        <div class="ci-unit">${bdi(esc(proUnit(l.p))+' · '+fp(l.unit))}</div>
+        ${nx?`<div class="pro-tier">${ltr(`💡 ${L('أضف','Ajoutez','Add')} ${nx.min-l.q} ${L('لتدفع','pour payer','to pay')} ${fp(nx.price)}`)}</div>`:''}
+        <div class="ci-row">
+          <span class="ci-price">${fp(l.total)}</span>
+          <div class="qc">
+            <button class="qb" onclick="proSub('${l.id}')">−</button>
+            <input class="pro-qinp" type="number" inputmode="numeric" min="0" value="${l.q}" onchange="proSetQty('${l.id}',this.value)">
+            <button class="qb" onclick="proAdd('${l.id}')">+</button>
+          </div>
+        </div>
+      </div>
+    </div>`;}).join('')}
+    <div class="summary">
+      <div class="s-row"><span>${T('subtotal')}</span><span>${fp(t.sub)}</span></div>
+      <div class="s-row"><span>${T('delfee')}</span><span>${t.fee>0?fp(t.fee):L('مجاني','Offerte','Free')}</span></div>
+      ${t.stamp>0?`<div class="s-row"><span>${L('الطابع الجبائي','Timbre fiscal','Fiscal stamp')}</span><span>${fp(t.stamp)}</span></div>`:''}
+      <div class="s-row total"><span>${T('total')}</span><span style="color:var(--g)">${fp(t.total)}</span></div>
+    </div>
+    <div class="summary" style="margin-top:10px">
+      <div style="font-size:13px;font-weight:900;margin-bottom:8px">🚚 ${L('عنوان التوصيل','Adresse de livraison','Delivery address')}</div>
+      <div class="fg"><div class="fl">${T('gov')}</div><input class="fi" value="${esc(ad.gov)}" oninput="S.pro.addr.gov=this.value"></div>
+      <div class="fg"><div class="fl">${T('city')}</div><input class="fi" value="${esc(ad.city)}" oninput="S.pro.addr.city=this.value"></div>
+      <div class="fg"><div class="fl">${L('العنوان','Adresse','Address')}</div><input class="fi" value="${esc(ad.address)}" oninput="S.pro.addr.address=this.value"></div>
+      <div class="fg"><div class="fl">${T('phone')}</div>
+        <div style="position:relative"><span class="pro-pfx">+216</span>
+        <input class="fi" type="tel" maxlength="8" style="padding-right:52px" value="${esc(ad.phone)}" oninput="S.pro.addr.phone=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div></div>
+      <div class="fg" style="margin-bottom:0"><div class="fl">${L('ملاحظة (اختياري)','Note (optionnel)','Note (optional)')}</div>
+        <input class="fi" value="${esc(S.pro.note)}" placeholder="${L('مثال: التوصيل صباحاً','ex : livrer le matin','e.g. deliver in the morning')}" oninput="S.pro.note=this.value"></div>
+    </div>
+    <div class="cod-badge">💵 ${L('الدفع عند الاستلام · 🧾 الفاتورة مع السلعة','Paiement à la livraison · 🧾 facture avec la marchandise','Cash on delivery · 🧾 invoice with the goods')}</div>
+    <button class="ck-btn" ${below||S.pro.sending?'disabled style="opacity:.5"':''} onclick="placeProOrder()">${S.pro.sending?'⏳':'✅'} ${L('تأكيد الطلب','Confirmer la commande','Confirm order')} · ${fp(t.total)}</button>
+  </div>`;
+}
+function renderProSuccess(){
+  const o=S.pro.lastOrder;
+  return `<div class="success-wrap">
+    <div class="success-icon">✅</div>
+    <div class="success-title">${T('orderdone')}</div>
+    <div class="order-num">${esc(o.order_number)}</div>
+    <div style="background:var(--gop);border:1.5px solid var(--go);border-radius:var(--r14);padding:16px;margin-bottom:16px;text-align:start">
+      <div style="font-size:14px;font-weight:700;color:var(--gd);margin-bottom:6px">📞 ${L('سنتصل بك لتأكيد موعد التوصيل','Nous vous appelons pour confirmer la livraison','We will call you to confirm delivery')}</div>
+      <div style="font-size:12px;color:var(--tm)">${ltr('🧾 '+L('الفاتورة تُسلَّم مع السلعة وتجدها في «طلباتي»','La facture est remise avec la marchandise et disponible dans « Commandes »','The invoice comes with the goods and is available in "Orders"'))}</div>
+    </div>
+    <div style="background:var(--bei);border-radius:var(--r14);padding:12px;margin-bottom:16px">
+      <div style="font-size:13px;color:var(--tm)">${T('total')}: <strong style="color:var(--g)">${fp(pnum(o.total))}</strong></div>
+      <div style="font-size:13px;color:var(--tm)">${L('الدفع','Paiement','Payment')}: <strong>${L('نقداً عند الاستلام','À la livraison','Cash on delivery')}</strong></div>
+    </div>
+    <button class="ck-btn" onclick="S.pro.lastOrder=null;proTab('orders')">📦 ${L('طلباتي','Mes commandes','My orders')}</button>
+    <button class="ck-btn" style="background:var(--bei);color:var(--gd);margin-top:8px" onclick="S.pro.lastOrder=null;proTab('cat')">${T('neworder')}</button>
+  </div>`;
+}
+function renderProOrders(){
+  if(!S.pro.ordersLoaded&&!S.pro._loadingOrders){
+    S.pro._loadingOrders=true;
+    loadProOrders().then(()=>{S.pro._loadingOrders=false;if(S.pro.on&&S.pro.tab==='orders')render();});
+  }
+  const list=S.pro.orders;
+  return `
+  <div class="sub-hd" style="position:static">
+    <span class="sub-title">📦 ${L('طلباتي المهنية','Mes commandes pro','My pro orders')}</span>
+    <button onclick="S.pro.ordersLoaded=false;render()" style="background:none;border:none;cursor:pointer;font-size:16px">🔄</button>
+  </div>
+  ${!S.pro.ordersLoaded&&!list.length?`<div style="text-align:center;padding:40px;color:var(--ts)">⏳</div>`:
+  !list.length?`<div style="text-align:center;padding:60px 20px">
+    <div style="font-size:60px;margin-bottom:12px">📦</div>
+    <div style="font-size:14px;font-weight:700;color:var(--tm);margin-bottom:16px">${L('لا توجد طلبات بعد','Aucune commande','No orders yet')}</div>
+    <button class="ck-btn" style="max-width:220px;margin:0 auto;display:block" onclick="proTab('cat')">${L('تصفح الكتالوج','Voir le catalogue','Browse catalog')}</button>
+  </div>`:list.map(o=>{
+    const st=PRO_ST[o.status]||PRO_ST.received,items=o.pro_order_items||[];
+    return `<div class="pro-ocard">
+      <div class="pro-ohd">
+        <code style="font-size:12px;font-weight:700;color:var(--g)">${esc(o.order_number)}</code>
+        <span class="pro-st" style="background:${st.bg};color:${st.c}">${st.icon} ${proStLabel(o.status)}</span>
+      </div>
+      ${items.length?`<div class="pro-oitems">${items.map(it=>`<div class="pro-oline">
+        <span>${ltr(`${esc(S.lang==='ar'?(it.name_ar||it.name_fr):(it.name_fr||it.name_ar))} <span style="color:var(--ts);font-size:11px">${bdi(it.quantity+' × '+esc(it.unit||''))}</span>`)}</span>
+        <b>${fp(pnum(it.line_total))}</b></div>`).join('')}</div>`:''}
+      <div class="pro-oft">
+        <div>
+          <div style="font-size:11px;color:var(--ts)">📅 ${new Date(o.created_at).toLocaleDateString(S.lang==='ar'?'ar-TN':'fr-TN')}</div>
+          <div style="font-size:15px;font-weight:900;margin-top:2px">${fp(pnum(o.total))}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          ${o.invoice_number?`<button class="pro-obtn inv" onclick="proShowInvoice('${o.id}')">🧾 ${L('الفاتورة','Facture','Invoice')}</button>`:''}
+          <button class="pro-obtn" onclick="proReorder('${o.id}')">🔄 ${L('إعادة الطلب','Recommander','Reorder')}</button>
+        </div>
+      </div>
+    </div>`;}).join('')}
+  <div style="height:80px"></div>`;
+}
+function renderProAccount(){
+  const a=S.pro.acc;
+  const row=(i,l,v,ltr)=>v?`<div class="acc-row" style="cursor:default"><span class="acc-icon">${i}</span><span class="acc-label" style="font-weight:500;font-size:12px;color:var(--ts)">${l}</span><span style="font-size:13px;font-weight:700;text-align:end">${ltr?bdi(esc(v)):esc(v)}</span></div>`:'';
+  return `
+  <div class="acc-hero pro">
+    <div class="acc-av">💼</div>
+    <div class="acc-name">${esc(a.business_name)}</div>
+    <div class="acc-phone">${proTypeLabel(a.business_type)}</div>
+    <div class="acc-tier">✅ ${L('حساب مهني مفعّل','Compte pro actif','Pro account active')}</div>
+  </div>
+  <div class="acc-body">
+    <div class="acc-card">
+      ${row('👤',L('المسؤول','Responsable','Contact'),a.contact_name)}
+      ${row('📞',T('phone'),a.phone?'+216 '+a.phone:'',true)}
+      ${row('📍',L('العنوان','Adresse','Address'),[a.address,a.city,a.governorate].filter(Boolean).join(', '))}
+      ${row('🧾',L('المعرف الجبائي','Matricule fiscal','Tax ID'),a.tax_id,true)}
+    </div>
+    <div style="font-size:11px;color:var(--ts);padding:0 4px">${ltr(L('لتعديل هذه المعلومات اتصل بنا.','Pour modifier ces informations, contactez-nous.','To change this information, contact us.'))}</div>
+    <div class="acc-card">
+      <div class="acc-row" onclick="exitPro()"><span class="acc-icon">👤</span><span class="acc-label">${L('الرجوع للوضع العادي','Revenir au mode particulier','Back to personal mode')}</span><span style="font-size:12px;color:var(--ts)">‹</span></div>
+    </div>
+    <div class="acc-card">
+      <div style="padding:8px 14px 4px;font-size:11px;font-weight:700;color:var(--ts)">${L('اللغة','Langue','Language')}</div>
+      <div class="lang-sel">
+        <button class="lang-opt ${S.lang==='ar'?'active':''}" onclick="setLang('ar')">عربي</button>
+        <button class="lang-opt ${S.lang==='fr'?'active':''}" onclick="setLang('fr')">Français</button>
+        <button class="lang-opt ${S.lang==='en'?'active':''}" onclick="setLang('en')">English</button>
+      </div>
+    </div>
+    <div class="acc-card">
+      <div class="acc-row danger" onclick="logout()"><span class="acc-icon">🚪</span><span class="acc-label">${T('logout')}</span></div>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   FACTURE PRO — module identique dans l'app client et l'admin
+═══════════════════════════════════════════════ */
+function invEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function invR3(n){return Math.round((parseFloat(n)||0)*1000)/1000;}
+function invFmt(n){return invR3(n).toLocaleString('fr-FR',{minimumFractionDigits:3,maximumFractionDigits:3});}
+function invDate(d){const x=d?new Date(d):new Date();return isNaN(x.getTime())?'':x.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});}
+
+// Nombre entier → lettres (français, orthographe traditionnelle)
+function frWords(n){
+  n=Math.floor(Math.abs(n||0));
+  if(n===0)return 'zéro';
+  const U=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+  const D=['','dix','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+  function b100(x,end){
+    if(x<20)return U[x];
+    const d=Math.floor(x/10),u=x%10;
+    if(d===7||d===9){
+      if(d===7&&u===1)return 'soixante et onze';
+      return D[d]+'-'+U[10+u];
+    }
+    if(u===0)return d===8?(end?'quatre-vingts':'quatre-vingt'):D[d];
+    if(u===1&&d!==8)return D[d]+' et un';
+    return D[d]+'-'+U[u];
+  }
+  function b1000(x,end){
+    const h=Math.floor(x/100),r=x%100;let s='';
+    if(h){s=h===1?'cent':U[h]+' cent';if(!r&&h>1&&end)s+='s';}
+    if(r)s+=(s?' ':'')+b100(r,end);
+    return s;
+  }
+  const mil=Math.floor(n/1e6),th=Math.floor((n%1e6)/1000),rest=n%1000,parts=[];
+  if(mil)parts.push(b1000(mil,true)+' million'+(mil>1?'s':''));
+  if(th)parts.push(th===1?'mille':b1000(th,false)+' mille');
+  if(rest)parts.push(b1000(rest,true));
+  return parts.join(' ');
+}
+function invAmountWords(t){
+  const v=invR3(t),d=Math.floor(v+1e-9),m=Math.round((v-d)*1000);
+  let s=frWords(d)+(d>1?' dinars':' dinar');
+  if(m>0)s+=' et '+frWords(m)+(m>1?' millimes':' millime');
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
+
+// o = commande pro (+ pro_order_items). seller = paramètres vendeur si la facture n'est pas encore émise
+function buildInvoiceHTML(o,seller){
+  const inv=o.invoice_data||seller||{};
+  const isInvoice=!!o.invoice_number;
+  const items=(o.pro_order_items||[]).slice().sort((a,b)=>String(a.name_fr||'').localeCompare(String(b.name_fr||'')));
+  const vat=!!inv.vat_enabled, rate=parseFloat(inv.vat_rate)||0, r=vat?rate/100:0;
+  const fee=invR3(o.delivery_fee), stamp=invR3(o.stamp_duty);
+  const lines=items.map(it=>({name:it.name_fr||it.name_ar||'',ar:(it.name_fr&&it.name_ar)?it.name_ar:'',unit:it.unit||'',q:it.quantity,pu:invR3(it.unit_price),tot:invR3(it.line_total)}));
+  if(fee>0)lines.push({name:'Frais de livraison',ar:'',unit:'',q:1,pu:fee,tot:fee});
+  const ttc=invR3(lines.reduce((a,l)=>a+l.tot,0));
+  let ht=ttc,tva=0;
+  if(vat){
+    lines.forEach(l=>{l.puHT=invR3(l.pu/(1+r));l.totHT=invR3(l.tot/(1+r));});
+    ht=invR3(lines.reduce((a,l)=>a+l.totHT,0));tva=invR3(ttc-ht);
+  }
+  const net=invR3(ttc+stamp);
+  const e=invEsc;
+  const sellerLines=[
+    inv.seller_address?e(inv.seller_address):'',
+    [inv.seller_phone?'Tél : '+e(inv.seller_phone):'',inv.seller_email?e(inv.seller_email):''].filter(Boolean).join(' · '),
+    inv.seller_tax_id?'MF : '+e(inv.seller_tax_id):'',
+    inv.seller_rne?'RNE : '+e(inv.seller_rne):''
+  ].filter(Boolean).map(x=>`<div>${x}</div>`).join('');
+  return `<div class="inv" dir="ltr">
+  <div class="inv-top">
+    <div class="inv-seller">
+      <img class="inv-logo" src="/icon-192.png" alt="">
+      <div><div class="inv-sname">${e(inv.seller_name||'نكهة الدار')}</div>${sellerLines}</div>
+    </div>
+    <div class="inv-meta">
+      <div class="inv-h1">${isInvoice?'FACTURE':'BON DE COMMANDE'}</div>
+      ${isInvoice?`<div><span>N°</span> <b>${e(o.invoice_number)}</b></div><div><span>Date</span> ${invDate(o.invoice_date)}</div>`:''}
+      <div><span>Commande</span> <b>${e(o.order_number)}</b></div>
+      <div><span>du</span> ${invDate(o.created_at)}</div>
+    </div>
+  </div>
+  <div class="inv-client">
+    <div class="inv-lbl">Client</div>
+    <div class="inv-cname">${e(o.business_name||'')}</div>
+    ${o.contact_name?`<div>${e(o.contact_name)}</div>`:''}
+    <div>${e([o.address,o.city,o.governorate].filter(Boolean).join(', '))}</div>
+    ${o.phone?`<div>Tél : ${e(o.phone)}</div>`:''}
+    ${o.tax_id?`<div>MF : ${e(o.tax_id)}</div>`:''}
+  </div>
+  <div class="inv-tw"><table class="inv-t">
+    <thead><tr><th>#</th><th class="l">Désignation</th><th>Unité</th><th>Qté</th><th>P.U.${vat?' HT':''}</th><th>Montant${vat?' HT':''}</th></tr></thead>
+    <tbody>${lines.map((l,i)=>`<tr><td>${i+1}</td><td class="l">${e(l.name)}${l.ar?`<div class="inv-ar">${e(l.ar)}</div>`:''}</td><td>${e(l.unit)}</td><td>${l.q}</td><td class="n">${invFmt(vat?l.puHT:l.pu)}</td><td class="n">${invFmt(vat?l.totHT:l.tot)}</td></tr>`).join('')}</tbody>
+  </table></div>
+  <div class="inv-sum">
+    ${vat?`<div><span>Total HT</span><b>${invFmt(ht)}</b></div><div><span>TVA ${String(rate).replace('.',',')} %</span><b>${invFmt(tva)}</b></div><div><span>Total TTC</span><b>${invFmt(ttc)}</b></div>`:`<div><span>Total</span><b>${invFmt(ttc)}</b></div>`}
+    ${stamp>0?`<div><span>Timbre fiscal</span><b>${invFmt(stamp)}</b></div>`:''}
+    <div class="inv-net"><span>Net à payer (DT)</span><b>${invFmt(net)}</b></div>
+  </div>
+  ${isInvoice?`<div class="inv-words">Arrêtée la présente facture à la somme de : <b>${e(invAmountWords(net))}</b>.</div>`:''}
+  <div class="inv-pay">Mode de paiement : espèces à la livraison</div>
+  ${o.notes?`<div class="inv-pay">Note : ${e(o.notes)}</div>`:''}
+  <div class="inv-sign"><div>Cachet et signature du vendeur</div><div>Reçu par le client</div></div>
+  ${inv.footer?`<div class="inv-foot">${e(inv.footer)}</div>`:''}
+</div>`;
+}
+
+const INV_CSS=`
+.inv-ov{position:fixed;inset:0;z-index:5000;background:rgba(15,23,42,.65);overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 8px 40px}
+.inv-bar{position:sticky;top:0;display:flex;gap:8px;justify-content:center;margin:0 auto 10px;max-width:800px;z-index:2}
+.inv-bar button{border:none;border-radius:20px;padding:10px 18px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.inv-bar .p{background:#f0b429;color:#1a4731}
+.inv-bar .c{background:#fff;color:#1e293b}
+.inv{background:#fff;color:#111;max-width:800px;margin:0 auto;padding:28px 26px;border-radius:6px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.25);direction:ltr;text-align:left}
+.inv-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid #1a4731;padding-bottom:14px;margin-bottom:14px;flex-wrap:wrap}
+.inv-seller{display:flex;gap:10px;align-items:flex-start}
+.inv-logo{width:54px;height:54px;border-radius:10px;object-fit:cover}
+.inv-sname{font-size:15px;font-weight:800;color:#1a4731;margin-bottom:2px}
+.inv-meta{text-align:right;min-width:190px}
+.inv-meta span{color:#666;display:inline-block;min-width:70px}
+.inv-h1{font-size:21px;font-weight:900;letter-spacing:2px;color:#1a4731;margin-bottom:4px}
+.inv-client{border:1px solid #ddd;border-radius:6px;padding:10px 12px;margin:0 0 14px auto;max-width:360px}
+.inv-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:2px}
+.inv-cname{font-size:14px;font-weight:800}
+.inv-tw{overflow-x:auto}
+.inv-t{width:100%;border-collapse:collapse;margin-bottom:12px}
+.inv-t th{background:#1a4731;color:#fff;font-size:11px;padding:7px 6px;text-align:center;font-weight:700}
+.inv-t td{border-bottom:1px solid #e5e5e5;padding:6px;text-align:center;vertical-align:top}
+.inv-t .l{text-align:left}
+.inv-t .n{text-align:right;white-space:nowrap}
+.inv-ar{font-size:10px;color:#777;direction:rtl;text-align:left}
+.inv-sum{margin-left:auto;max-width:300px}
+.inv-sum div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #eee}
+.inv-sum .inv-net{background:#eef5f0;font-size:14px;padding:8px;border:none;margin-top:4px;color:#1a4731}
+.inv-words{margin-top:14px}
+.inv-pay{margin-top:6px;color:#444}
+.inv-sign{display:flex;justify-content:space-between;gap:20px;margin-top:28px}
+.inv-sign div{flex:1;border-top:1px dashed #999;padding-top:6px;text-align:center;color:#666;font-size:11px;min-height:60px}
+.inv-foot{margin-top:18px;border-top:1px solid #eee;padding-top:8px;font-size:10px;color:#777;text-align:center;white-space:pre-line}
+@media (max-width:520px){.inv{padding:16px 12px;font-size:11px}.inv-meta{text-align:left}.inv-client{margin-left:0}}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  body>*:not(.inv-ov){display:none!important}
+  .inv-ov{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}
+  .inv-bar{display:none!important}
+  .inv{box-shadow:none!important;max-width:none!important;padding:0!important;border-radius:0!important}
+  .inv *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}`;
+
+function showInvoice(o,seller,labels){
+  closeInvoice();
+  labels=labels||{print:'🖨️ Imprimer / PDF',close:'✕ Fermer'};
+  if(!document.getElementById('inv-style')){const st=document.createElement('style');st.id='inv-style';st.textContent=INV_CSS;document.head.appendChild(st);}
+  const ov=document.createElement('div');
+  ov.className='inv-ov';
+  ov.innerHTML=`<div class="inv-bar"><button class="p" onclick="window.print()">${labels.print}</button><button class="c" onclick="closeInvoice()">${labels.close}</button></div>${buildInvoiceHTML(o,seller)}`;
+  ov.addEventListener('click',ev=>{if(ev.target===ov)closeInvoice();});
+  document.body.appendChild(ov);
+  window._invTitle=document.title;
+  document.title=(o.invoice_number?'Facture '+o.invoice_number:'Bon de commande '+o.order_number)+' — '+(o.business_name||'');
+}
+function closeInvoice(){
+  document.querySelectorAll('.inv-ov').forEach(x=>x.remove());
+  if(window._invTitle){document.title=window._invTitle;window._invTitle=null;}
 }
 
 /* ═══════ SUPABASE ═══════ */
@@ -2070,6 +2941,7 @@ async function initDB(){
       S.spend = parseFloat(profile?.monthly_spend||0);
       await loadCart();
       await loadReferralData();
+      await loadProState();
     }
 
     // ── Écouter les changements de statut commandes en temps réel ──
@@ -2141,9 +3013,10 @@ async function initDB(){
         S.spend = parseFloat(profile?.monthly_spend||0);
         await loadCart();
         await loadReferralData();
+        await loadProState();
         render();
       }else if(event==='SIGNED_OUT'){
-        S.user=null;S.cart={};render();
+        S.user=null;S.cart={};resetPro();render();
       }
     });
 
@@ -2185,6 +3058,21 @@ history.replaceState({nd:1},'');
 navPush();
 
 window.addEventListener('popstate',function(){
+  // Facture ouverte ? la fermer
+  if(document.querySelector('.inv-ov')){closeInvoice();navPush();return;}
+  // Mode pro
+  if(S.user&&S.pro.on&&isPro()){
+    if(S.pro.detail){S.pro.detail=null;render();navPush();return;}
+    if(S.pro.search){S.pro.search='';render();navPush();return;}
+    if(S.pro.tab!=='cat'){proTab('cat');navPush();return;}
+    if(S.pro.cat!=='all'){S.pro.cat='all';render();navPush();return;}
+    if(_backExit){return;}
+    _backExit=true;
+    toast(L('اضغط مرة أخرى للخروج','Appuyez encore pour quitter','Press back again to exit'),'⚠️');
+    navPush();
+    setTimeout(()=>{_backExit=false;},2000);
+    return;
+  }
   // Modal open? close it
   if(S.modal){S.modal=null;render();navPush();return;}
   // Detail page? close it
@@ -2216,9 +3104,17 @@ loadS();
 (function(){
   const urlP=new URLSearchParams(window.location.search);
   const refCode=urlP.get('ref');
+  const proLink=urlP.get('pro');
   if(refCode){
     S.authF.refCode=refCode.toUpperCase();
     S.authMode='register';
+  }
+  if(proLink){
+    // Lien d'invitation pour les commerçants : ouvre l'espace pro
+    S.authF.wantPro=true;S._openProOnLogin=true;
+    if(!S.user)S.authMode='register';
+  }
+  if(refCode||proLink){
     // Clean URL
     window.history.replaceState({},'',window.location.pathname);
   }
