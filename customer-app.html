@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1a4731">
 <meta name="mobile-web-app-capable" content="yes">
 <!-- Cache version - change this number to force update -->
-<meta name="app-version" content="2.2.0">
+<meta name="app-version" content="2.3.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="نكهة الدار">
 <link rel="manifest" href="/manifest.json">
@@ -284,6 +284,47 @@ body{background:var(--bei);color:var(--td);direction:rtl}
 .chat-inp{flex:1;padding:10px 14px;border:1.5px solid var(--bm);border-radius:var(--r22);font-family:inherit;font-size:13px;outline:none;background:var(--bei)}
 .chat-send{background:var(--g);border:none;border-radius:50%;width:38px;height:38px;color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .add-all-btn{background:var(--gd);color:#fff;border:none;border-radius:var(--r14);padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:6px;width:100%}
+/* CHATBOT — fiches recette et produits */
+.cb-card{align-self:stretch;flex-shrink:0;background:var(--wh);border:1.5px solid var(--bm);border-radius:var(--r14);overflow:hidden;box-shadow:var(--sh)}
+.cb-hd{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--gp)}
+.cb-emo{font-size:28px;line-height:1}
+.cb-tt{font-size:14px;font-weight:800;color:var(--gd);line-height:1.3}
+.cb-sub{font-size:11px;color:var(--tm)}
+.cb-srv{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12px;font-weight:700}
+.cb-step{display:inline-flex;align-items:center;border:1.5px solid var(--bm);border-radius:20px;overflow:hidden;background:var(--wh);direction:ltr}
+.cb-step button{width:28px;height:26px;border:none;background:var(--bei);font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--gd);padding:0}
+.cb-step button:disabled{opacity:.4;cursor:default}
+.cb-step span{min-width:24px;text-align:center;font-weight:800;font-size:13px}
+.cb-step.sm button{width:24px;height:22px;font-size:13px}
+.cb-step.sm span{min-width:20px;font-size:12px}
+.cb-sec{padding:8px 12px 4px;font-size:11px;font-weight:800;color:var(--ts);border-top:1px solid var(--bm)}
+.cb-card>.cb-sec:first-child{border-top:none}
+.cb-lbl{font-size:11px;font-weight:800;color:var(--ts);padding:2px 2px 0}
+.chat-sugs.cb-chips{padding:0}
+.cb-more{background:var(--wh)}
+.cb-row{display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #f3eee4}
+.cb-chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--gl);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;font-size:12px;font-weight:800;color:#fff;background:var(--wh);padding:0;font-family:inherit}
+.cb-chk.on{background:var(--g);border-color:var(--g)}
+.cb-img{width:36px;height:36px;border-radius:9px;background:var(--bei);display:flex;align-items:center;justify-content:center;font-size:19px;overflow:hidden;flex-shrink:0}
+.cb-info{flex:1;min-width:0}
+.cb-pn{font-size:12px;font-weight:700;line-height:1.35}
+.cb-u{font-size:10px;color:var(--ts);font-weight:600}
+.cb-promo{font-size:9.5px;font-weight:800;color:var(--rd);white-space:nowrap}
+.cb-pq{font-size:10.5px;color:var(--ts);line-height:1.35;margin-top:1px}
+.cb-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.cb-pr{font-size:12px;font-weight:800;color:var(--g);white-space:nowrap;direction:ltr}
+.cb-row.off .cb-info,.cb-row.off .cb-pr,.cb-row.off .cb-img{opacity:.45}
+.cb-fresh{padding:8px 12px;font-size:11.5px;color:var(--tm);background:var(--bei);line-height:1.7}
+.cb-ft{padding:10px 12px;display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--bm)}
+.cb-tot{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:800;color:var(--gd)}
+.cb-tot span:last-child{direction:ltr}
+.cb-note{font-size:10px;color:var(--ts)}
+.cb-btn{border:none;border-radius:var(--r14);padding:11px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;background:var(--g);color:#fff;width:100%}
+.cb-btn.alt{background:var(--go);color:var(--gd)}
+.cb-btn.done{background:var(--gp);color:var(--g)}
+.cb-btn:disabled{opacity:.55;cursor:default}
+.cb-meta{text-align:center;font-size:10px;color:var(--ts);padding:4px 0}
+.cb-new{border:none;background:none;color:var(--g);font-weight:800;font-size:10px;cursor:pointer;font-family:inherit;padding:0}
 
 /* NOTIFICATIONS */
 .notif-item{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--bei)}
@@ -578,7 +619,7 @@ function loadS(){
     if(d.history)S.orderHistory=d.history;
     if(d.addrs)S.savedAddresses=d.addrs;
     if(d.df)S.df=d.df;
-    if(d.msgs)S.msgs=d.msgs;
+    if(d.msgs)S.msgs=(Array.isArray(d.msgs)?d.msgs:[]).filter(m=>m&&!m.typing).slice(-40);
     if(d.pro){S.pro.on=!!d.pro.on;S.pro.cart=d.pro.cart||{};S.pro.addr=Object.assign(S.pro.addr,d.pro.addr||{});}
   }catch(e){}
 }
@@ -655,7 +696,10 @@ function render(){
     ${!isBack?renderNav():''}
     ${S.modal==='delivery'?renderDelivery():''}`;
   if(S.tab==='promos')startTimer();
-  if(S.showAI)setTimeout(()=>{const c=document.getElementById('cmsg');if(c)c.scrollTop=c.scrollHeight;},60);
+  if(S.showAI){const _k=S._cbKeep,_f=S._cbFocus;S._cbKeep=null;S._cbFocus=null;const _c=document.getElementById('cmsg');
+    if(_c&&_k!=null)_c.scrollTop=_k;
+    else setTimeout(()=>{const c=document.getElementById('cmsg');if(!c)return;const u=_f?[...c.querySelectorAll('.bubble.usr')].pop():null;
+      if(u)c.scrollTop+=u.getBoundingClientRect().top-c.getBoundingClientRect().top-8;else c.scrollTop=c.scrollHeight;},60);}
   saveS();
 }
 
@@ -1307,28 +1351,13 @@ function renderNotif(){
 /* ── AI CHAT ── */
 function renderAI(){
   const rem=getRemainingMsgs();
-  return `<div class="chat-wrap">
+  return `<div class="chat-wrap" dir="${S.lang==='ar'?'rtl':'ltr'}">
     <div class="chat-msgs" id="cmsg">
-      ${S.msgs.length===0?`
-      <div class="bubble bot">${L('👋 مرحباً! أنا مساعدك في نكهة الدار.\n\nيمكنني مساعدتك في:\n• اقتراح الوصفات\n• اختيار التوابل\n• فوائد المنتجات\n• برنامج المكافآت','👋 Bonjour! Je suis votre assistant نكهة الدار.\n\nJe peux vous aider avec:\n• Recettes tunisiennes\n• Choix des épices\n• Bienfaits des produits\n• Programme récompenses','👋 Hello! I\'m your نكهة الدار assistant.\n\nI can help with:\n• Tunisian recipes\n• Choosing spices\n• Product benefits\n• Rewards program')}</div>
-      <div class="chat-sugs">
-        <button class="sug-btn" onclick="sendAI('${L('أريد عمل كسكسي','Je veux faire un couscous','I want to make couscous')}')">${L('🍲 كسكسي','🍲 Couscous','🍲 Couscous')}</button>
-        <button class="sug-btn" onclick="sendAI('${L('شنو التوابل في بروموسيون؟','Quelles épices sont en promo?','Which spices are on sale?')}')">${L('🔥 العروض','🔥 Promos','🔥 Deals')}</button>
-        <button class="sug-btn" onclick="sendAI('${L('فوائد الكركم','Bienfaits du curcuma','Turmeric benefits')}')">${L('💛 فوائد','💛 Bienfaits','💛 Benefits')}</button>
-        <button class="sug-btn" onclick="sendAI('${L('كيفاش يخدم برنامج الولاء؟','Comment marche la fidélité?','How does loyalty work?')}')">${L('🏆 الولاء','🏆 Fidélité','🏆 Loyalty')}</button>
-        <button class="sug-btn" onclick="sendAI('${L('أريد نعمل لبلابي','Je veux faire du lablabi','I want to make lablabi')}')">${L('🥣 لبلابي','🥣 Lablabi','🥣 Lablabi')}</button>
-        <button class="sug-btn" onclick="sendAI('${L('كيفاش نربح من الباراناج؟','Comment gagner avec le parrainage?','How to earn with referrals?')}')">${L('🤝 باراناج','🤝 Parrainage','🤝 Referral')}</button>
-      </div>`:
-      S.msgs.map(m=>`
-      <div class="bubble ${m.r}" dir="auto" style="white-space:pre-line;text-align:start">${m.t}
-        ${m.prods&&m.prods.length?`<button class="add-all-btn" onclick="addAll(${JSON.stringify(m.prods)})">🛒 ${L('أضف الكل للسلة','Tout ajouter','Add all to cart')}</button>`:''}
-      </div>`).join('')}
+      ${S.msgs.length===0?cbWelcome():S.msgs.map((m,i)=>cbMsg(m,i)).join('')}
     </div>
-    <div style="text-align:center;font-size:10px;color:var(--ts);padding:4px 0">
-      ${rem}/${MAX_MSGS_PER_DAY} ${L('رسائل متبقية اليوم','messages restants','messages left today')}
-    </div>
+    <div class="cb-meta">${rem}/${MAX_MSGS_PER_DAY} ${L('رسائل متبقية اليوم','messages restants aujourd\'hui','messages left today')}${S.msgs.length?` · <button class="cb-new" onclick="cbReset()">${L('محادثة جديدة','Nouvelle discussion','New chat')}</button>`:''}</div>
     <div class="chat-bar">
-      <input class="chat-inp" id="cinp" placeholder="${T('type')}"
+      <input class="chat-inp" id="cinp" dir="auto" placeholder="${L('مثلا: نحب نطيب كسكسي لـ 6','Ex. : un couscous pour 6','E.g. couscous for 6')}"
         onkeydown="if(event.key==='Enter'&&this.value.trim()){sendAI(this.value);this.value=''}">
       <button class="chat-send" onclick="const i=document.getElementById('cinp');if(i.value.trim()){sendAI(i.value);i.value=''}">➤</button>
     </div>
@@ -1964,36 +1993,469 @@ function getAIUsage(){const today=new Date().toDateString();const d=JSON.parse(l
 function incAI(){const u=getAIUsage();u.count++;localStorage.setItem('ai_usage',JSON.stringify(u));return u.count;}
 function getRemainingMsgs(){return Math.max(0,MAX_MSGS_PER_DAY-getAIUsage().count);}
 
-async function sendAI(msg){
-  if(!msg||!msg.trim())return;
-  if(getRemainingMsgs()===0){toast(L('وصلت للحد اليومي 100 رسالة','Limite 100 messages/jour','Daily limit 100 messages reached'),'⚠️');return;}
-  S.msgs.push({r:'usr',t:msg});
-  S.msgs.push({r:'bot',t:'⏳ '+L('جاري التفكير...','En réflexion...','Thinking...'),typing:true});
-  render();
-  const history=S.msgs.filter(m=>!m.typing).slice(-10).map(m=>({role:m.r==='usr'?'user':'assistant',content:m.t}));
-  history.pop();
-  try{
-    const res=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+AI_KEY},body:JSON.stringify({message:msg,history,lang:S.lang})});
-    const data=await res.json();
-    S.msgs.pop();
-    if(data.reply){
-      incAI();
-      const prods=PRODS.filter(p=>data.reply.includes(p.ar)||data.reply.toLowerCase().includes(p.fr.toLowerCase())).map(p=>p.id).slice(0,5);
-      S.msgs.push({r:'bot',t:data.reply,prods});
-    }else throw new Error('no reply');
-  }catch(e){
-    S.msgs.pop();
-    const lo=msg.toLowerCase();
-    let t=lo.includes('كسكسي')||lo.includes('couscous')?L('🍲 لعمل كسكسي تحتاج:\n• كركم أصلي — 5.900 د.ت\n• فلفل أحمر — 3.200 د.ت (بروموسيون!)\n• هريسة تونسية — 4.200 د.ت\n• زيت زيتون بكر — 18.000 د.ت\nأضفهم للسلة مباشرة! 🛒','🍲 Pour le couscous:\n• Curcuma — 5.900 DT\n• Piment rouge — 3.200 DT (PROMO!)\n• Harissa — 4.200 DT\n• Huile d\'olive — 18.000 DT\nAjoutez-les au panier! 🛒','🍲 For couscous:\n• Turmeric — 5.900 DT\n• Red chili — 3.200 DT (SALE!)\n• Harissa — 4.200 DT\n• Olive oil — 18.000 DT'):
-      lo.includes('طاجين')||lo.includes('tagine')?L('🥘 للطاجين:\n• كركم — 5.900 د.ت\n• قرفة سيلانية — 4.800 د.ت (بروموسيون!)\n• فلفل أحمر — 3.200 د.ت\n• زيت زيتون — 18.000 د.ت','🥘 Tagine:\n• Curcuma — 5.900 DT\n• Cannelle — 4.800 DT (PROMO!)\n• Piment — 3.200 DT\n• Huile d\'olive — 18.000 DT','🥘 Tagine:\n• Turmeric — 5.900 DT\n• Cinnamon — 4.800 DT (SALE!)\n• Chili — 3.200 DT\n• Olive oil — 18.000 DT'):
-      lo.includes('لبلابي')||lo.includes('lablabi')?L('🥣 للبلابي:\n• كركم — 5.900 د.ت\n• هريسة تونسية — 4.200 د.ت\n• زيت زيتون بكر — 18.000 د.ت\nنصيحة: زيد شوية زعتر بلدي (7.800 د.ت) تعطيه نكهة خاصة! 👨‍🍳','🥣 Lablabi:\n• Curcuma — 5.900 DT\n• Harissa — 4.200 DT\n• Huile d\'olive — 18.000 DT\nAstuce: ajoutez du zaatar (7.800 DT) pour plus de saveur! 👨‍🍳','🥣 Lablabi:\n• Turmeric — 5.900 DT\n• Harissa — 4.200 DT\n• Olive oil — 18.000 DT'):
-      lo.includes('عرض')||lo.includes('promo')||lo.includes('بروم')?L('🔥 العروض الحالية:\n• فلفل أحمر: 3.200 بدل 4.500 د.ت\n• قرفة سيلانية: 4.800 بدل 6.200 د.ت\n• لوز طبيعي: 10.000 بدل 12.500 د.ت\n• مشمش مجفف: 5.900 بدل 7.200 د.ت\n• بذور الشيا: 7.200 بدل 8.900 د.ت\nاستعمل كوبون WELCOME10 لخصم إضافي 10%! 🎉','🔥 Promos actuelles:\n• Piment rouge: 3.200 au lieu de 4.500 DT\n• Cannelle: 4.800 au lieu de 6.200 DT\n• Amandes: 10.000 au lieu de 12.500 DT\n• Abricots secs: 5.900 au lieu de 7.200 DT\n• Graines de chia: 7.200 au lieu de 8.900 DT\nCode WELCOME10 pour -10% supplémentaire! 🎉','🔥 Current deals:\n• Red chili: 3.200 instead of 4.500 DT\n• Cinnamon: 4.800 instead of 6.200 DT\n• Almonds: 10.000 instead of 12.500 DT'):
-      lo.includes('ولاء')||lo.includes('fidél')||lo.includes('مكافآت')||lo.includes('récompens')?L('🏆 برنامج الولاء:\n🌱 مبتدئ (0-99 د.ت): خصم 3%\n🥉 برونز (100-199): خصم 5%\n🥈 فضي (200-399): خصم 7%\n🥇 ذهبي (400-999): خصم 10%\n💎 VIP (+1000): خصم 15%\n\nوهدية مفاجأة على كل طلب ≥200 د.ت! 🎁','🏆 Programme fidélité:\n🌱 Starter (0-99 DT): -3%\n🥉 Bronze (100-199): -5%\n🥈 Argent (200-399): -7%\n🥇 Or (400-999): -10%\n💎 VIP (+1000): -15%\n\nCadeau surprise pour commande ≥200 DT! 🎁','🏆 Loyalty program:\n🌱 Starter: -3%\n🥉 Bronze: -5%\n🥈 Silver: -7%\n🥇 Gold: -10%\n💎 VIP: -15%'):
-      lo.includes('باراناج')||lo.includes('parrain')||lo.includes('referr')?L('🤝 برنامج الباراناج:\n• شارك رمزك مع صحابك\n• صاحبك يربح -5 د.ت في أول طلب (≥30 د.ت)\n• إنتي تربح 5 د.ت رصيد!\n• الرصيد يمشي في 30 يوم\nروح للمكافآت تلقى رمزك! 📤','🤝 Programme parrainage:\n• Partagez votre code avec vos amis\n• Votre ami reçoit -5 DT sur sa 1ère commande (≥30 DT)\n• Vous recevez 5 DT de crédit!\n• Le crédit expire après 30 jours\nAllez dans Récompenses pour votre code! 📤','🤝 Referral program:\n• Share your code with friends\n• Friend gets -5 DT on 1st order (≥30 DT)\n• You get 5 DT credit!'):
-      L('👋 أنا مساعدك في نكهة الدار!\nنجم نعاونك في:\n• وصفات تونسية 🍲\n• اختيار التوابل والمنتجات 🌶️\n• فوائد المنتجات 💛\n• العروض والخصومات 🔥\n• برنامج الولاء والباراناج 🏆\n\nجرب اسألني: "أريد عمل كسكسي" أو "شنو العروض؟"','👋 Je suis votre assistant نكهة الدار!\nJe peux vous aider avec:\n• Recettes tunisiennes 🍲\n• Choix d\'épices et produits 🌶️\n• Bienfaits des produits 💛\n• Promos et réductions 🔥\n• Fidélité et parrainage 🏆\n\nEssayez: "couscous" ou "quelles promos?"','👋 I\'m your نكهة الدار assistant!\nI can help with recipes, products, deals, and rewards!');
-    const prods=PRODS.filter(p=>t.includes(p.ar)||t.toLowerCase().includes(p.fr.toLowerCase())).map(p=>p.id).slice(0,5);
-    S.msgs.push({r:'bot',t,prods});
+/* ── Base de recettes tunisiennes ──
+   RX_ING : ingrédients. kw = mots-clés pour trouver le produit dans la boutique (arabe + français),
+   kw2 = mots-clés faibles, not = exclusions, pref = préférence entre plusieurs produits,
+   avoid = à éviter si un autre produit convient (graines entières),
+   t = type (pour convertir les cuillères en grammes). kw vide = produit frais, non vendu en boutique. */
+const RX_ING={
+ semoule_couscous:{ar:'كسكسي',fr:'Couscous (semoule)',en:'Couscous',t:'grain',kw:['كسكسي','كسكسو','كسكس','couscous'],not:['مسفوف'],pref:['متوسط','moyen']},
+ couscous_fin:{ar:'كسكسي رقيق',fr:'Couscous fin',en:'Fine couscous',t:'grain',kw:['كسكسي','كسكسو','كسكس','couscous'],pref:['رقيق','رفيع','fin']},
+ semoule_fine:{ar:'سميد',fr:'Semoule fine',en:'Fine semolina',t:'flour',kw:['سميد','semoule'],not:['كسكسي','كسكس','couscous']},
+ farine:{ar:'فارينة',fr:'Farine',en:'Flour',t:'flour',kw:['فارينة','فارينه','دقيق','faryna','farine','flour'],not:['ذرة','mais']},
+ pois_chiches:{ar:'حمص',fr:'Pois chiches',en:'Chickpeas',t:'grain',kw:['حمص','pois chiche','pois chiches','chickpea']},
+ lentilles:{ar:'عدس',fr:'Lentilles',en:'Lentils',t:'grain',kw:['عدس','lentille','lentil']},
+ haricots_blancs:{ar:'لوبيا',fr:'Haricots blancs',en:'White beans',t:'grain',kw:['لوبيا','haricot'],not:['vert','verts','خضراء']},
+ feves_seches:{ar:'فول يابس',fr:'Fèves sèches',en:'Dried fava beans',t:'grain',kw:['فول','feve','feves'],not:['سوداني','cacahuete','cacahuetes','arachide']},
+ petits_pois:{ar:'جلبانة',fr:'Petits pois',en:'Peas',t:'grain',kw:['جلبانة','جلبانه','petits pois','petit pois']},
+ riz:{ar:'رز',fr:'Riz',en:'Rice',t:'grain',kw:['رز','ارز','روز','riz','rice']},
+ frik:{ar:'فريك',fr:'Frik (blé vert concassé)',en:'Freekeh',t:'grain',kw:['فريك','frik','freekeh']},
+ orge:{ar:'شعير',fr:'Orge',en:'Barley',t:'grain',kw:['شعير','دشيشة','orge','dchicha','barley'],not:['خبز','pain','قهوة']},
+ pates:{ar:'مقرونة',fr:'Pâtes',en:'Pasta',t:'grain',kw:['مقرونة','مقرونه','spaghetti','سباقيتي','macaroni','penne','pates','pasta'],not:['لسان','حلالم','نواصر','شعرية','indomie','اندومي']},
+ lsen_asfour:{ar:'لسان عصفور',fr:"Langues d'oiseau",en:'Orzo',t:'grain',kw:['لسان عصفور','langue d oiseau','langues d oiseau','orzo','plombs']},
+ hlalem:{ar:'حلالم',fr:'Hlalem',en:'Hlalem pasta',t:'grain',kw:['حلالم','hlalem']},
+ malsouka:{ar:'ورق ملسوقة',fr:'Feuilles de brick (malsouka)',en:'Brick pastry sheets',t:'item',kw:['ملسوقة','ملسوقه','malsouka','brick','بريك','feuilles de brick']},
+ bsissa:{ar:'بسيسة',fr:'Bsissa',en:'Bsissa',t:'flour',kw:['بسيسة','بسيسه','bsissa']},
+ zgougou:{ar:'زقوقو',fr:"Zgougou (pin d'Alep)",en:'Zgougou (Aleppo pine seeds)',t:'nut',kw:['زقوقو','zgougou']},
+ mloukhia:{ar:'ملوخية',fr:'Mloukhia (corète en poudre)',en:'Mloukhia powder',t:'spice',kw:['ملوخية','ملوخيه','mloukhia','molokhia','corete']},
+ pain:{ar:'خبز',fr:'Pain',en:'Bread',t:'item',kw:['خبز','pain','baguette'],not:['epice','epices','شعير']},
+ huile_olive:{ar:'زيت زيتون',fr:"Huile d'olive",en:'Olive oil',t:'oil',kw:['زيت زيتون','زيت الزيتون','huile d olive','olive oil']},
+ huile_vegetale:{ar:'زيت نباتي',fr:'Huile végétale',en:'Vegetable oil',t:'oil',kw:['زيت نباتي','زيت صوجا','زيت الصوجا','زيت قلي','زيت مائدة','زيت الذرة','huile vegetale','huile de table','tournesol','soja','vegetable oil'],kw2:['زيت','huile'],not:['زيتون','olive']},
+ beurre:{ar:'زبدة',fr:'Beurre',en:'Butter',t:'paste',kw:['زبدة','زبده','beurre','butter'],not:['cacahuete','سوداني']},
+ smen:{ar:'سمن',fr:'Smen',en:'Smen',t:'paste',kw:['سمن','smen']},
+ harissa:{ar:'هريسة',fr:'Harissa',en:'Harissa',t:'paste',kw:['هريسة','هريسه','harissa']},
+ piment_rouge:{ar:'فلفل أحمر مرحي',fr:'Piment rouge moulu',en:'Ground red pepper',t:'spice',kw:['فلفل احمر','فلفل الاحمر','فلفل زينة','فلفل الزينة','فلفل مرحي','فلفل حار','فلفل حلو','paprika','piment rouge','piment doux','piment fort','piment moulu','felfel'],not:['اكحل','اسود','noir']},
+ poivre_noir:{ar:'فلفل أكحل',fr:'Poivre noir',en:'Black pepper',t:'spice',kw:['فلفل اكحل','فلفل الاكحل','فلفل اسود','poivre noir','poivre','black pepper'],not:['احمر','rouge','piment'],avoid:['حب','grain','grains','entier']},
+ tabel:{ar:'تابل',fr:'Tabel (coriandre moulue)',en:'Ground coriander',t:'spice',kw:['تابل','tabel','coriandre','كسبر','حب القصبر'],not:['fraiche','اخضر'],avoid:['graine','graines','entier']},
+ carvi:{ar:'كروية',fr:'Carvi',en:'Caraway',t:'spice',kw:['كروية','كرويه','carvi','caraway','karouia'],avoid:['حب','graine','graines','entier']},
+ cumin:{ar:'كمون',fr:'Cumin',en:'Cumin',t:'spice',kw:['كمون','cumin','kammoun'],pref:['مرحي','مطحون','moulu','poudre'],avoid:['حب','graine','graines','entier']},
+ curcuma:{ar:'كركم',fr:'Curcuma',en:'Turmeric',t:'spice',kw:['كركم','كركوم','curcuma','turmeric']},
+ cannelle:{ar:'قرفة',fr:'Cannelle',en:'Cinnamon',t:'spice',kw:['قرفة','قرفه','cannelle','cinnamon']},
+ menthe_sechee:{ar:'نعناع يابس',fr:'Menthe séchée',en:'Dried mint',t:'spice',kw:['نعناع','menthe','mint'],not:['تاي','شاي','the','tea','حلوى','bonbon','chewing']},
+ laurier:{ar:'ورق رند',fr:'Feuilles de laurier',en:'Bay leaves',t:'spice',kw:['رند','ورق رند','laurier','bay leaf','bay leaves']},
+ sel:{ar:'ملح',fr:'Sel',en:'Salt',t:'spice',kw:['ملح','sel','salt']},
+ ail:{ar:'ثوم',fr:'Ail',en:'Garlic',t:'spice',kw:['ثوم','ail','garlic']},
+ capres:{ar:'كبار',fr:'Câpres',en:'Capers',t:'paste',kw:['كبار','capres','capers']},
+ olives:{ar:'زيتون',fr:'Olives',en:'Olives',t:'nut',kw:['زيتون','olive','olives'],not:['زيت','huile','oil']},
+ tomate_concentree:{ar:'طماطم (معجون)',fr:'Concentré de tomate',en:'Tomato paste',t:'paste',kw:['طماطم','معجون طماطم','صلصة طماطم','tomate','concentre de tomate','double concentre','tomato paste'],not:['ketchup','كاتشب']},
+ thon:{ar:'تن',fr:'Thon',en:'Tuna',t:'item',kw:['تن','تونة','تونه','thon','tuna']},
+ oeufs:{ar:'عظم',fr:'Œufs',en:'Eggs',t:'item',kw:['عظم','بيض','oeuf','oeufs','egg','eggs']},
+ fromage:{ar:'جبن مرحي',fr:'Fromage râpé',en:'Grated cheese',t:'nut',kw:['جبن','فرماج','fromage','gruyere','emmental','cheese']},
+ lait:{ar:'حليب',fr:'Lait',en:'Milk',t:'liquid',kw:['حليب','lait','milk'],not:['مركز','coco','condense','بودرة','poudre']},
+ sucre:{ar:'سكر',fr:'Sucre',en:'Sugar',t:'sugar',kw:['سكر','sucre','sugar'],not:['vanille','vanilline','فانيلا','glace']},
+ miel:{ar:'عسل',fr:'Miel',en:'Honey',t:'paste',kw:['عسل','miel','honey']},
+ dattes:{ar:'تمر',fr:'Dattes',en:'Dates',t:'nut',kw:['تمر','دقلة','dattes','dates','deglet'],not:['هندي','عجينة','عجين','pate','sirop']},
+ pate_dattes:{ar:'عجينة تمر',fr:'Pâte de dattes',en:'Date paste',t:'paste',kw:['عجينة تمر','عجين تمر','عجينة التمر','pate de dattes','pate de datte','غرس']},
+ raisins_secs:{ar:'زبيب',fr:'Raisins secs',en:'Raisins',t:'nut',kw:['زبيب','raisins secs','raisin sec','raisins']},
+ amandes:{ar:'لوز',fr:'Amandes',en:'Almonds',t:'nut',kw:['لوز','amande','amandes','almond']},
+ pistaches:{ar:'فستق',fr:'Pistaches',en:'Pistachios',t:'nut',kw:['فستق','pistache','pistaches','pistachio'],not:['سوداني','cacahuete']},
+ noisettes:{ar:'بندق',fr:'Noisettes',en:'Hazelnuts',t:'nut',kw:['بندق','noisette','noisettes','hazelnut']},
+ pignons:{ar:'بوفريوة',fr:'Pignons de pin',en:'Pine nuts',t:'nut',kw:['بوفريوة','بوفريوه','صنوبر','pignon','pignons','pine nut']},
+ fecule:{ar:'نشاء (ماييزينا)',fr:'Maïzena (fécule)',en:'Cornstarch',t:'flour',kw:['نشاء','نشا','maizena','fecule','amidon','cornstarch']},
+ eau_fleur_oranger:{ar:'ماء زهر',fr:"Eau de fleur d'oranger",en:'Orange blossom water',t:'liquid',kw:['ماء زهر','ماء الزهر','fleur d oranger','orange blossom']},
+ sesame:{ar:'جلجلان',fr:'Sésame',en:'Sesame',t:'nut',kw:['جلجلان','سمسم','sesame']},
+ levure:{ar:'خميرة',fr:'Levure boulangère',en:"Baker's yeast",t:'spice',kw:['خميرة','levure','yeast'],pref:['خبز','boulangere']},
+ the_vert:{ar:'تاي أخضر',fr:'Thé vert',en:'Green tea',t:'spice',kw:['تاي','شاي','the vert','green tea','tea'],pref:['اخضر','vert','green']},
+ oignon:{ar:'بصل',fr:'Oignon',en:'Onion',t:'item',kw:['بصل','oignon','onion'],not:['مرحي','poudre','يابس','seche']},
+ pommes_de_terre:{ar:'بطاطا',fr:'Pommes de terre',en:'Potatoes',t:'item',kw:['بطاطا','pomme de terre','pommes de terre','potato'],not:['شيبس','chips','frites','مقلية']},
+ /* produits frais : jamais cherchés dans la boutique */
+ viande_agneau:{ar:'لحم علوش',fr:"Viande d'agneau",en:'Lamb',kw:[]},
+ viande_boeuf:{ar:'لحم بقري',fr:'Viande de bœuf',en:'Beef',kw:[]},
+ poulet:{ar:'دجاج',fr:'Poulet',en:'Chicken',kw:[]},
+ poisson:{ar:'حوت',fr:'Poisson',en:'Fish',kw:[]},
+ merguez:{ar:'مرقاز',fr:'Merguez',en:'Merguez',kw:[]},
+ poivrons:{ar:'فلفل أخضر',fr:'Poivrons ou piments verts',en:'Peppers',kw:[]},
+ tomates_fraiches:{ar:'طماطم طازجة',fr:'Tomates fraîches',en:'Fresh tomatoes',kw:[]},
+ persil:{ar:'معدنوس',fr:'Persil',en:'Parsley',kw:[]},
+ persil_celeri:{ar:'معدنوس وكرافس',fr:'Persil et céleri',en:'Parsley and celery',kw:[]},
+ citron:{ar:'قارص',fr:'Citron',en:'Lemon',kw:[]},
+ blettes:{ar:'سلق',fr:'Blettes ou épinards',en:'Chard or spinach',kw:[]},
+ menthe_fraiche:{ar:'نعناع أخضر',fr:'Menthe fraîche',en:'Fresh mint',kw:[]},
+ legumes_couscous:{ar:'خضرة (سفنارية، لفت، قرع، كوسة، فلفل)',fr:'Légumes (carottes, navets, citrouille, courgettes, piments)',en:'Vegetables (carrots, turnips, pumpkin, zucchini, peppers)',kw:[]},
+ legumes_poisson:{ar:'خضرة (بطاطا، قرع، فلفل)',fr:'Légumes (pommes de terre, citrouille, piments)',en:'Vegetables (potatoes, pumpkin, peppers)',kw:[]},
+ courgettes_citrouille:{ar:'كوسة وقرع',fr:'Courgettes et citrouille',en:'Zucchini and pumpkin',kw:[]},
+ legumes_salade:{ar:'طماطم، فقوس، بصل، فلفل',fr:'Tomates, concombre, oignon, poivron',en:'Tomatoes, cucumber, onion, pepper',kw:[]}
+};
+
+/* RX_DISHES : plats. srv = nombre de personnes de base ; al = noms du plat ; alw = noms qui désignent aussi un produit
+   (la fiche ne s'ouvre que si le client parle de cuisiner ou du nombre de personnes) ;
+   ing = [ingrédient, quantité, unité, 'opt' si facultatif]
+   unités : g, ml, cs (cuillère à soupe), cc (cuillère à café), pc, gousse, feuille, botte, pincee, boite */
+const RX_COUSCOUS_BASE=[['semoule_couscous',500,'g'],['pois_chiches',100,'g'],['oignon',1,'pc'],['tomate_concentree',2,'cs'],['huile_olive',6,'cs'],['harissa',1,'cs'],['piment_rouge',1,'cs'],['tabel',1,'cc'],['carvi',1,'cc'],['poivre_noir',0.5,'cc'],['sel',1,'cc'],['legumes_couscous',800,'g']];
+const RX_DISHES=[
+ {id:'couscous',e:'🍲',ar:'كسكسي باللحم',fr:"Couscous à l'agneau",en:'Lamb couscous',srv:4,al:['كسكسي','كسكسو','كسكس','كسكسي باللحم','couscous','kosksi','kousksi','koskosi','cous cous','couscous agneau'],ing:[['viande_agneau',600,'g'],...RX_COUSCOUS_BASE]},
+ {id:'couscous_poulet',e:'🍲',ar:'كسكسي بالدجاج',fr:'Couscous au poulet',en:'Chicken couscous',srv:4,al:['كسكسي بالدجاج','كسكسي دجاج','couscous au poulet','couscous poulet','kosksi djej','chicken couscous'],ing:[['poulet',800,'g'],...RX_COUSCOUS_BASE]},
+ {id:'couscous_poisson',e:'🐟',ar:'كسكسي بالحوت',fr:'Couscous au poisson',en:'Fish couscous',srv:4,al:['كسكسي بالحوت','كسكسي حوت','couscous au poisson','couscous poisson','kosksi bel hout','fish couscous'],ing:[['semoule_couscous',500,'g'],['poisson',800,'g'],['oignon',1,'pc'],['ail',4,'gousse'],['tomate_concentree',3,'cs'],['huile_olive',6,'cs'],['harissa',1,'cs'],['piment_rouge',1,'cs'],['carvi',1,'cc'],['cumin',0.5,'cc'],['sel',1,'cc'],['legumes_poisson',600,'g']]},
+ {id:'lablabi',e:'🥣',ar:'لبلابي',fr:'Lablabi',en:'Lablabi (chickpea soup)',srv:4,al:['لبلابي','lablabi','lablebi','leblebi'],ing:[['pois_chiches',500,'g'],['ail',6,'gousse'],['cumin',2,'cc'],['harissa',2,'cs'],['huile_olive',6,'cs'],['sel',1,'cc'],['pain',1,'pc'],['oeufs',4,'pc'],['citron',1,'pc'],['thon',1,'boite','opt'],['capres',1,'cs','opt']]},
+ {id:'chakchouka',e:'🍳',ar:'شكشوكة',fr:'Chakchouka',en:'Shakshuka',srv:4,al:['شكشوكة','شكشوكه','chakchouka','chakchuka','shakshuka','tchoutchouka'],ing:[['poivrons',4,'pc'],['tomates_fraiches',4,'pc'],['oignon',1,'pc'],['ail',3,'gousse'],['oeufs',4,'pc'],['tomate_concentree',1,'cs'],['harissa',1,'cc'],['huile_olive',4,'cs'],['piment_rouge',1,'cc'],['tabel',0.5,'cc'],['carvi',0.5,'cc'],['sel',1,'cc']]},
+ {id:'ojja',e:'🍳',ar:'عجة بالمرقاز',fr:'Ojja merguez',en:'Ojja with merguez',srv:4,al:['عجة','عجه','عجة مرقاز','عجة بالمرقاز','ojja','oja','ojja merguez'],ing:[['merguez',400,'g'],['oeufs',4,'pc'],['tomate_concentree',2,'cs'],['harissa',1,'cs'],['ail',4,'gousse'],['poivrons',2,'pc'],['huile_olive',4,'cs'],['carvi',1,'cc'],['piment_rouge',1,'cc'],['tabel',0.5,'cc'],['sel',0.5,'cc']]},
+ {id:'mloukhia',e:'🥘',ar:'ملوخية',fr:'Mloukhia',en:'Mloukhia',srv:4,al:['ملوخية','ملوخيه','mloukhia','mloukhiya','molokhia','mloukhia'],ing:[['mloukhia',100,'g'],['viande_boeuf',600,'g'],['huile_olive',250,'ml'],['ail',6,'gousse'],['laurier',4,'feuille'],['tabel',1,'cs'],['carvi',1,'cc'],['piment_rouge',1,'cc'],['poivre_noir',0.5,'cc'],['sel',1,'cc']]},
+ {id:'chorba_frik',e:'🍜',ar:'شربة فريك',fr:'Chorba frik',en:'Freekeh soup (chorba)',srv:4,al:['شربة','شربه','شربة فريك','شربة بالفريك','chorba','chorba frik','soupe frik'],ing:[['frik',150,'g'],['viande_agneau',300,'g'],['pois_chiches',50,'g'],['oignon',1,'pc'],['tomate_concentree',2,'cs'],['huile_olive',4,'cs'],['harissa',1,'cc'],['piment_rouge',1,'cc'],['curcuma',0.5,'cc'],['menthe_sechee',1,'cc'],['persil_celeri',1,'botte'],['citron',1,'pc'],['sel',1,'cc'],['poivre_noir',0.5,'cc']]},
+ {id:'chorba_lsen',e:'🍜',ar:'شربة لسان عصفور',fr:"Chorba langues d'oiseau",en:'Orzo soup (chorba)',srv:4,al:['لسان عصفور','شربة لسان عصفور','lsen asfour','lsan asfour','chorba lsen asfour','langues d oiseau','langue d oiseau','orzo soup'],ing:[['lsen_asfour',150,'g'],['poulet',300,'g'],['oignon',1,'pc'],['tomate_concentree',2,'cs'],['huile_olive',4,'cs'],['piment_rouge',1,'cc'],['curcuma',0.5,'cc'],['menthe_sechee',1,'cc'],['persil',1,'botte'],['citron',1,'pc'],['sel',1,'cc'],['poivre_noir',0.5,'cc']]},
+ {id:'chorba_chair',e:'🍜',ar:'شربة شعير',fr:"Chorba d'orge",en:'Barley soup (chorba)',srv:4,al:['شربة شعير','شربة بالشعير','شربة دشيشة','chorba chair','chorba orge','soupe d orge','barley soup'],ing:[['orge',150,'g'],['poulet',300,'g'],['oignon',1,'pc'],['tomate_concentree',2,'cs'],['huile_olive',4,'cs'],['harissa',1,'cc'],['piment_rouge',1,'cc'],['curcuma',0.5,'cc'],['menthe_sechee',1,'cc'],['persil',1,'botte'],['citron',1,'pc'],['sel',1,'cc']]},
+ {id:'brik',e:'🥟',ar:'بريك بالعظم',fr:"Brik à l'œuf",en:'Egg brik',srv:4,al:['بريك','بريكة','بريك بالعظم','brik','brik a l oeuf','brik oeuf'],ing:[['malsouka',4,'feuille'],['oeufs',4,'pc'],['thon',1,'boite'],['pommes_de_terre',1,'pc'],['persil',1,'botte'],['capres',1,'cs','opt'],['fromage',40,'g','opt'],['huile_vegetale',500,'ml'],['sel',0.5,'cc'],['poivre_noir',0.5,'cc']]},
+ {id:'kafteji',e:'🥘',ar:'كفتاجي',fr:'Kafteji',en:'Kafteji',srv:4,al:['كفتاجي','كفتجي','kafteji','kaftaji'],ing:[['pommes_de_terre',3,'pc'],['poivrons',3,'pc'],['courgettes_citrouille',400,'g'],['tomates_fraiches',2,'pc'],['oeufs',4,'pc'],['huile_vegetale',750,'ml'],['harissa',1,'cc'],['tabel',0.5,'cc'],['carvi',0.5,'cc'],['sel',1,'cc']]},
+ {id:'makrouna',e:'🍝',ar:'مقرونة بالصلصة',fr:'Pâtes sauce tunisienne',en:'Tunisian red-sauce pasta',srv:4,al:['مقرونة','مقرونه','مقرونة بالصلصة','makrouna','maqrouna'],alw:['pates','macaroni','spaghetti','سباقيتي','pasta'],ing:[['pates',500,'g'],['poulet',500,'g'],['tomate_concentree',3,'cs'],['harissa',1,'cs'],['ail',4,'gousse'],['oignon',1,'pc'],['huile_olive',6,'cs'],['piment_rouge',1,'cs'],['tabel',1,'cc'],['curcuma',0.5,'cc'],['laurier',2,'feuille'],['sel',1,'cc'],['poivre_noir',0.5,'cc'],['fromage',50,'g','opt']]},
+ {id:'tajine',e:'🥧',ar:'طاجين تونسي',fr:'Tajine tunisien',en:'Tunisian tajine',srv:4,al:['طاجين','طاجين دجاج','tajine','tagine','tajin','tajine tunisien'],ing:[['oeufs',8,'pc'],['poulet',400,'g'],['fromage',150,'g'],['pommes_de_terre',2,'pc'],['oignon',1,'pc'],['persil',1,'botte'],['curcuma',1,'cc'],['poivre_noir',0.5,'cc'],['huile_olive',4,'cs'],['sel',1,'cc']]},
+ {id:'kammounia',e:'🥘',ar:'كمونية',fr:'Kammounia',en:'Kammounia (cumin stew)',srv:4,al:['كمونية','كمونيه','kammounia','kamounia','kemounia','camounia'],ing:[['viande_boeuf',600,'g'],['cumin',2,'cs'],['ail',6,'gousse'],['tomate_concentree',2,'cs'],['huile_olive',6,'cs'],['harissa',1,'cc'],['piment_rouge',1,'cc'],['persil',1,'botte'],['sel',1,'cc'],['poivre_noir',0.5,'cc']]},
+ {id:'mechouia',e:'🥗',ar:'سلاطة مشوية',fr:'Salade méchouia',en:'Mechouia (grilled salad)',srv:4,al:['مشوية','سلاطة مشوية','slata mechouia','mechouia','mechouiya','salade mechouia'],ing:[['poivrons',4,'pc'],['tomates_fraiches',3,'pc'],['ail',3,'gousse'],['huile_olive',4,'cs'],['carvi',1,'cc'],['tabel',0.5,'cc'],['sel',0.5,'cc'],['thon',1,'boite'],['oeufs',2,'pc'],['olives',50,'g'],['citron',1,'pc','opt']]},
+ {id:'salade_tunisienne',e:'🥗',ar:'سلاطة تونسية',fr:'Salade tunisienne',en:'Tunisian salad',srv:4,al:['سلاطة تونسية','سلاطة','salade tunisienne','slata tounsia','tunisian salad'],ing:[['legumes_salade',800,'g'],['huile_olive',4,'cs'],['menthe_sechee',1,'cc'],['thon',1,'boite'],['oeufs',2,'pc'],['olives',50,'g'],['citron',1,'pc'],['sel',0.5,'cc']]},
+ {id:'rouz_jerbi',e:'🍚',ar:'رز جربي',fr:'Riz djerbien',en:'Djerba-style rice',srv:4,al:['رز جربي','روز جربي','رز بالجربي','rouz jerbi','riz djerbien','riz jerbien','riz djerba'],ing:[['riz',400,'g'],['poulet',500,'g'],['pois_chiches',50,'g'],['blettes',1,'botte'],['oignon',1,'pc'],['persil',1,'botte'],['menthe_sechee',1,'cs'],['tomate_concentree',1,'cs'],['huile_olive',6,'cs'],['curcuma',1,'cc'],['piment_rouge',1,'cc'],['poivre_noir',0.5,'cc'],['sel',1,'cc']]},
+ {id:'market_loubia',e:'🫘',ar:'لوبيا',fr:'Loubia (haricots blancs)',en:'White bean stew (loubia)',srv:4,al:['لوبيا','مرقة لوبيا','loubia','loubya'],alw:['haricots blancs','white beans'],ing:[['haricots_blancs',400,'g'],['viande_agneau',400,'g','opt'],['tomate_concentree',3,'cs'],['harissa',1,'cs'],['ail',4,'gousse'],['oignon',1,'pc'],['huile_olive',5,'cs'],['piment_rouge',1,'cs'],['tabel',1,'cc'],['carvi',1,'cc'],['laurier',2,'feuille'],['sel',1,'cc']]},
+ {id:'market_jelbana',e:'🫛',ar:'جلبانة',fr:'Jelbana (petits pois)',en:'Pea stew (jelbana)',srv:4,al:['جلبانة','جلبانه','مرقة جلبانة','jelbana','jalbena'],alw:['petits pois'],ing:[['petits_pois',500,'g'],['viande_agneau',400,'g'],['pommes_de_terre',2,'pc'],['oignon',1,'pc'],['tomate_concentree',2,'cs'],['huile_olive',5,'cs'],['piment_rouge',1,'cc'],['curcuma',0.5,'cc'],['tabel',0.5,'cc'],['carvi',0.5,'cc'],['sel',1,'cc'],['poivre_noir',0.5,'cc']]},
+ {id:'hlalem',e:'🍜',ar:'حلالم',fr:'Hlalem',en:'Hlalem soup',srv:4,al:['حلالم','hlalem','hlelem','halalem'],ing:[['hlalem',200,'g'],['pois_chiches',50,'g'],['haricots_blancs',50,'g'],['lentilles',50,'g'],['feves_seches',50,'g'],['viande_agneau',300,'g'],['blettes',1,'botte'],['oignon',1,'pc'],['tomate_concentree',2,'cs'],['harissa',1,'cs'],['huile_olive',5,'cs'],['piment_rouge',1,'cc'],['curcuma',0.5,'cc'],['tabel',1,'cc'],['carvi',0.5,'cc'],['sel',1,'cc']]},
+ {id:'assida_zgougou',e:'🍮',ar:'عصيدة زقوقو',fr:'Assida zgougou',en:'Zgougou assida',srv:4,al:['عصيدة','عصيدة زقوقو','عصيدة بالزقوقو','assida','assida zgougou'],alw:['زقوقو','zgougou'],ing:[['zgougou',250,'g'],['farine',5,'cs'],['sucre',150,'g'],['lait',500,'ml'],['fecule',3,'cs'],['oeufs',2,'pc'],['amandes',50,'g'],['pistaches',30,'g'],['noisettes',30,'g'],['pignons',20,'g','opt']]},
+ {id:'assida_bidha',e:'🍯',ar:'عصيدة بيضاء',fr:'Assida blanche au miel',en:'White assida with honey',srv:4,al:['عصيدة بيضاء','عصيدة بيضا','عصيدة بالعسل','assida blanche','assida bidha','assida au miel'],ing:[['farine',250,'g'],['beurre',60,'g'],['miel',4,'cs']]},
+ {id:'bsissa',e:'🥄',ar:'بسيسة',fr:'Bsissa',en:'Bsissa',srv:4,al:['بسيسة','بسيسه','bsissa','bsisa'],ing:[['bsissa',200,'g'],['huile_olive',4,'cs'],['sucre',4,'cs'],['dattes',100,'g','opt'],['amandes',30,'g','opt']]},
+ {id:'mesfouf',e:'🍚',ar:'مسفوف',fr:'Mesfouf (couscous sucré)',en:'Sweet couscous (mesfouf)',srv:4,al:['مسفوف','mesfouf','masfouf','msfouf'],ing:[['couscous_fin',400,'g'],['dattes',150,'g'],['raisins_secs',50,'g'],['amandes',50,'g'],['sucre',4,'cs'],['beurre',50,'g'],['eau_fleur_oranger',2,'cs']]},
+ {id:'makroudh',e:'🍪',ar:'مقروض',fr:'Makroudh',en:'Makroudh (date pastries)',srv:6,al:['مقروض','مقروظ','makroudh','makroud','maqroudh'],ing:[['semoule_fine',500,'g'],['pate_dattes',300,'g'],['huile_vegetale',150,'ml'],['miel',300,'g'],['cannelle',1,'cc'],['eau_fleur_oranger',2,'cs'],['sesame',2,'cs','opt'],['sel',1,'pincee']]},
+ {id:'bambalouni',e:'🍩',ar:'بمبالوني',fr:'Bambalouni',en:'Bambalouni (doughnuts)',srv:4,al:['بمبالوني','بمبلوني','bambalouni','bambaloni','beignets tunisiens'],ing:[['farine',500,'g'],['levure',1,'cs'],['sucre',3,'cs'],['huile_vegetale',1000,'ml'],['sel',1,'cc']]},
+ {id:'the_menthe',e:'🍵',ar:'تاي بالنعناع والبوفريوة',fr:'Thé à la menthe et aux pignons',en:'Mint and pine nut tea',srv:4,al:['تاي بالنعناع','تاي بالبوفريوة','the a la menthe','the aux pignons','mint tea'],alw:['تاي','شاي','tea','the vert'],ing:[['the_vert',2,'cs'],['sucre',6,'cs'],['menthe_fraiche',1,'botte'],['pignons',30,'g','opt']]}
+];
+
+/* ── Recherche : normalisation arabe / français ── */
+function rxNorm(s){
+  return String(s==null?'':s).toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+function rxTokens(n){
+  const out=new Set();
+  n.split(' ').forEach(w=>{
+    if(!w)return; out.add(w);
+    const a=w.match(/^(وال|بال|فال|كال|لل|ال)(.{2,})$/); if(a)out.add(a[2]);
+    const b=w.match(/^(و|ب|ل|ف|ك)(.{3,})$/); if(b){out.add(b[2]);const c=b[2].match(/^(ال)(.{2,})$/);if(c)out.add(c[2]);}
+  });
+  return out;
+}
+function rxHit(e,k){return (k.length<=3&&k.indexOf(' ')<0)?e.t.has(k):e.n.indexOf(k)>=0;}
+function rxIdx(){
+  const sig=PRODS.length+':'+(PRODS[0]&&PRODS[0].id)+':'+(PRODS.length&&PRODS[PRODS.length-1].id);
+  if(rxIdx._s!==sig){rxIdx._s=sig;rxIdx._v=PRODS.map(p=>{const n=rxNorm((p.ar||'')+' '+(p.fr||''));return{p,n:' '+n+' ',t:rxTokens(n)};});}
+  return rxIdx._v;
+}
+
+/* ── Quantités : unités des produits, besoins de la recette, nombre de paquets ── */
+function rxUnit(u){
+  if(!u)return null;
+  const s=String(u).toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'.');
+  const m=s.match(/\d+(?:\.\d+)?/), q=m?parseFloat(m[0]):1;
+  if(/kg|كغ|كلغ|كيلو|kilo/.test(s))return{g:q*1000};
+  if(/ml|مل|ميليلتر/.test(s))return{ml:q};
+  if(/cl/.test(s))return{ml:q*10};
+  if(/لتر|litre|liter|\dl\b|^l$|\sl\b/.test(s))return{ml:q*1000};
+  if(/\dg\b|\dgr|\sg\b|\sgr|^g$|gramme|غرام|جرام|غ/.test(s))return{g:q};
+  if(/pcs|pc\b|pi[eè]ce|piece|حبة|حبات|حبه|قطعة|قطع|عظمة|ورقة|ورقات|اوراق|أوراق|sachet|كيس|علبة|علب|boite|boîte|unit|plateau/.test(s))return{n:m?q:1};
+  if(m&&/^\s*\d+(\.\d+)?\s*$/.test(s))return{n:q};
+  return null;
+}
+const RX_CONV={cc:{spice:2.5,paste:7,oil:5,liquid:5,sugar:4,flour:3,grain:4,nut:3,item:3},cs:{spice:7,paste:20,oil:15,liquid:15,sugar:12,flour:10,grain:12,nut:9,item:10}};
+function rxNeed(ing,q,unit){
+  if(unit==='g')return{g:q};
+  if(unit==='ml')return{ml:q};
+  if(unit==='cc'||unit==='cs'){const t=ing.t||'spice',v=q*(RX_CONV[unit][t]||RX_CONV[unit].spice);return(t==='oil'||t==='liquid')?{ml:v}:{g:v};}
+  return{n:q};
+}
+function rxPacks(need,pack){
+  let k=1;
+  if(pack){
+    const a=need.g!=null?need.g:need.ml, b=pack.g!=null?pack.g:pack.ml;
+    if(a!=null&&b)k=Math.ceil(a/b-1e-9);
+    else if(need.n!=null&&pack.n)k=Math.ceil(need.n/pack.n-1e-9);
   }
+  return Math.min(20,Math.max(1,k||1));
+}
+function rxScale(q,unit,f){
+  const v=q*f;
+  if(unit==='g'||unit==='ml'){if(v>=100)return Math.round(v/25)*25;if(v>=20)return Math.round(v/5)*5;return Math.max(1,Math.round(v));}
+  if(unit==='cc'||unit==='cs')return Math.max(0.5,Math.round(v*2)/2);
+  if(unit==='pincee')return 1;
+  return Math.max(1,Math.round(v));
+}
+function rxNum(q){
+  const w=Math.floor(q),r=q-w;
+  if(Math.abs(r-0.5)<1e-9)return (w?w:'')+'½';
+  const s=String(Math.round(q*100)/100);
+  return S.lang==='fr'?s.replace('.',','):s;
+}
+function rxQtyTxt(q,unit){
+  const ix=S.lang==='ar'?0:S.lang==='fr'?1:2;
+  if((unit==='g'||unit==='ml')&&q>=1000)return rxNum(q/1000)+' '+(unit==='g'?['كغ','kg','kg']:['ل','l','l'])[ix];
+  const many=q>1;
+  const U={g:['غ','g','g'],ml:['مل','ml','ml'],cs:['م. كبيرة','c. à soupe','tbsp'],cc:['م. صغيرة','c. à café','tsp'],
+    gousse:['فص',many?'gousses':'gousse',many?'cloves':'clove'],feuille:['ورقات',many?'feuilles':'feuille',many?'leaves':'leaf'],
+    botte:['مدّة',many?'bottes':'botte',many?'bunches':'bunch'],pincee:['رشة','pincée','pinch'],boite:['علبة',many?'boîtes':'boîte',many?'cans':'can'],pc:['','','']};
+  const u=(U[unit]||U.pc)[ix];
+  return u?rxNum(q)+' '+u:rxNum(q);
+}
+
+/* ── Trouver le produit de la boutique pour un ingrédient ── */
+function rxFind(ing,need){
+  if(!ing||!ing.kw||!ing.kw.length)return null;
+  if(!ing._k){ing._k=ing.kw.map(rxNorm).filter(Boolean);ing._k2=(ing.kw2||[]).map(rxNorm).filter(Boolean);ing._n=(ing.not||[]).map(rxNorm).filter(Boolean);ing._p=(ing.pref||[]).map(rxNorm).filter(Boolean);ing._a=(ing.avoid||[]).map(rxNorm).filter(Boolean);}
+  const found=[];
+  for(const e of rxIdx()){
+    if(ing._n.some(k=>rxHit(e,k)))continue;
+    let sc=0;
+    for(const k of ing._k)if(rxHit(e,k))sc=Math.max(sc,10+k.length);
+    if(!sc)for(const k of ing._k2)if(rxHit(e,k))sc=Math.max(sc,2+k.length);
+    if(!sc)continue;
+    if(ing._p.some(k=>rxHit(e,k)))sc+=5;
+    if(ing._a.some(k=>rxHit(e,k)))sc-=4;
+    found.push({e,sc});
+  }
+  if(!found.length)return null;
+  const top=Math.max(...found.map(f=>f.sc));
+  const cand=found.filter(f=>f.sc>=top-3).map(f=>{const packs=rxPacks(need,rxUnit(f.e.p.u));return{p:f.e.p,packs,cost:packs*(f.e.p.pp||f.e.p.p||0)};});
+  cand.sort((a,b)=>a.cost-b.cost||String(a.p.ar||'').length-String(b.p.ar||'').length);
+  return cand[0];
+}
+
+/* ── Détection du plat et du nombre de personnes dans le message ── */
+function rxAliases(){
+  if(rxAliases._v)return rxAliases._v;
+  const v=[];
+  RX_DISHES.forEach(d=>{
+    [d.ar,d.fr,d.en,...(d.al||[])].forEach(a=>{const n=rxNorm(a);if(n)v.push({d,n});});
+    (d.alw||[]).forEach(a=>{const n=rxNorm(a);if(n)v.push({d,n,w:true});});
+  });
+  v.sort((a,b)=>b.n.length-a.n.length);
+  return rxAliases._v=v;
+}
+function rxServ(n){
+  const m=n.match(/(\d{1,2})\s*(?:personnes?|pers|persons?|people|ppl|اشخاص|شخص|انفار|نفر|افراد|فرد|ضيوف|ناس|نفوس)/)||n.match(/(?:^|\s)(?:pour|for|ل)\s*(\d{1,2})(?!\d)/);
+  if(!m)return 0;
+  const v=parseInt(m[1],10);
+  return v>=1&&v<=30?v:0;
+}
+const RX_COOK=/(نطيب|نطبخ|نعمل|نحضر|نجهز|طيب|وصفه|وصفات|طريقه|كيفاش|recette|recettes|preparer|prepare|cuisiner|cuisine|faire|cook|cooking|recipe|make)/;
+function rxDetect(msg){
+  const n=rxNorm(msg); if(!n)return null;
+  const t=rxTokens(n), pad=' '+n+' ', srv=rxServ(n);
+  const cook=srv>0||RX_COOK.test(n);
+  for(const a of rxAliases()){
+    const hit=(a.n.length<=4&&a.n.indexOf(' ')<0)?t.has(a.n):pad.indexOf(a.n)>=0;
+    if(hit&&(!a.w||cook||n.replace(/^ال/,'')===a.n))return{dish:a.d,srv:srv||a.d.srv||4};
+  }
+  return null;
+}
+
+/* ── Fiche recette : produits de la boutique + produits frais ── */
+function rxView(m){
+  const st=m&&m.rx, d=st&&RX_DISHES.find(x=>x.id===st.id); if(!d)return null;
+  const srv=st.srv||d.srv||4, f=srv/(d.srv||4), shop=[], fresh=[], byId={};
+  d.ing.forEach(([key,q,unit,opt])=>{
+    const ing=RX_ING[key]; if(!ing)return;
+    const qs=rxScale(q,unit,f), hit=rxFind(ing,rxNeed(ing,qs,unit));
+    const lab=L(ing.ar,ing.fr,ing.en), qt=rxQtyTxt(qs,unit);
+    if(hit){
+      const r=byId[hit.p.id];
+      if(r){r.labs.push(lab+' '+qt);r.packs=Math.max(r.packs,hit.packs);r.opt=r.opt&&!!opt;}
+      else{const nr={p:hit.p,packs:hit.packs,labs:[lab+' '+qt],opt:!!opt};byId[hit.p.id]=nr;shop.push(nr);}
+    }else fresh.push({lab,qt,opt:!!opt});
+  });
+  shop.forEach(r=>{const s=st.sel&&st.sel[r.p.id];r.q=(s!=null)?s:(r.opt?0:r.packs);});
+  const total=shop.reduce((a,r)=>a+r.q*(r.p.pp||r.p.p||0),0);
+  return{d,srv,shop,fresh,total};
+}
+function rxContext(det){
+  const v=rxView({rx:{id:det.dish.id,srv:det.srv,sel:{}}}); if(!v)return '';
+  const shop=v.shop.map(r=>`- ${String(r.p.fr||r.p.ar).replace(/\n/g,' ')} (${String(r.p.ar||'').replace(/\n/g,' ')}) ${r.p.u||''} : ${r.labs.join(' + ')} → ${r.q>0?r.q+' × ':''}${(r.p.pp||r.p.p||0).toFixed(3)} DT${r.opt?' (facultatif, non coché)':''}`).join('\n');
+  const fresh=v.fresh.map(x=>x.lab+' '+x.qt).join(', ');
+  return `FICHE RECETTE AFFICHÉE SOUS TA RÉPONSE : ${det.dish.fr} (${det.dish.ar}) pour ${v.srv} personnes.\nProduits de la boutique déjà listés avec leur prix :\n${shop||'(aucun produit trouvé dans le catalogue)'}\nÀ acheter frais (pas vendu dans la boutique) : ${fresh||'rien'}\nTotal des produits cochés : ${v.total.toFixed(3)} DT.`;
+}
+function rxDishIndex(){return RX_DISHES.map(d=>`${d.id}: ${d.ar} / ${d.fr}`).join('\n');}
+
+/* ── Catalogue envoyé à l'assistant (prix réels) ── */
+function cbCatalog(){
+  const refs=[],lines=[],clean=x=>String(x==null?'':x).replace(/[|\r\n]+/g,' ').trim();
+  PRODS.slice(0,400).forEach((p,k)=>{
+    refs.push(p.id);
+    lines.push(`P${k+1}|${clean(p.ar)}|${clean(p.fr)}|${Number(p.pp||p.p||0).toFixed(3)} DT|${clean(p.u)}${p.pp?`|PROMO (avant ${Number(p.p).toFixed(3)} DT)`:''}`);
+  });
+  return{refs,text:lines.join('\n')};
+}
+function cbHistory(){
+  return S.msgs.filter(m=>m&&!m.typing&&m.t).slice(-8).map(m=>{
+    let c=String(m.t).slice(0,1200);
+    if(m.rx){const d=RX_DISHES.find(x=>x.id===m.rx.id);if(d)c+=`\n[Fiche recette affichée : ${d.fr}, ${m.rx.srv} personnes]`;}
+    if(m.pr)c+='\n[Produits suggérés affichés avec bouton panier]';
+    return{role:m.r==='usr'?'user':'assistant',content:c};
+  });
+}
+
+/* ── Affichage du chat ── */
+/* texte français/anglais isolé pour s'afficher dans le bon sens dans l'app (qui est en RTL) */
+function cbT(s){return S.lang==='ar'?s:'\u2066'+s+'\u2069';}
+function cbFmt(t){
+  let s=esc(String(t||'').replace(/<<[^>]*>>/g,'').trim());
+  return s.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm,'<b>$1</b>').replace(/^\s*[-*•]\s+/gm,'• ');
+}
+function cbRender(){
+  const c=document.getElementById('cmsg'), inp=document.getElementById('cinp'), val=inp?inp.value:'';
+  S._cbKeep=c?c.scrollTop:null;
+  render();
+  const i2=document.getElementById('cinp'); if(i2&&val)i2.value=val;
+}
+function cbChips(ids){
+  return `<div class="chat-sugs cb-chips">${ids.map(id=>{const d=RX_DISHES.find(x=>x.id===id);return d?`<button class="sug-btn" onclick="cbAskDish('${d.id}')">${d.e} ${esc(L(d.ar,d.fr,d.en))}</button>`:'';}).join('')}</div>`;
+}
+const CB_POP=['couscous','lablabi','chakchouka','mloukhia','chorba_frik','ojja','makrouna','assida_zgougou'];
+function cbWelcome(){
+  const ids=S._cbAll?RX_DISHES.map(d=>d.id):CB_POP;
+  const q=(ic,t)=>`<button class="sug-btn" data-q="${esc(t)}" onclick="sendAI(this.dataset.q)">${ic} ${esc(t)}</button>`;
+  return `<div class="bubble bot" dir="auto" style="text-align:start">${cbFmt(L('👋 مرحبا! أنا الشاف متاع نكهة الدار.\nقلّي شنوة تحب تطيب: نعطيك المكونات بالأسعار متاع محلنا، وتزيدهم للسلة بنقرة وحدة 🛒','👋 Bonjour ! Je suis le chef de نكهة الدار.\nDites-moi ce que vous voulez cuisiner : je vous donne les ingrédients avec les prix de notre boutique, et vous les ajoutez au panier en un clic 🛒','👋 Hello! I am the نكهة الدار chef.\nTell me what you want to cook: I will list the ingredients with our shop prices, and you can add them to your cart in one tap 🛒'))}</div>
+  <div class="cb-lbl">🍽️ ${L('وصفات تونسية','Recettes tunisiennes','Tunisian recipes')}</div>
+  ${cbChips(ids)}
+  <div class="chat-sugs cb-chips"><button class="sug-btn cb-more" onclick="S._cbAll=!S._cbAll;cbRender()">${S._cbAll?L('أقل','Voir moins','Show less'):L('كل الوصفات','Toutes les recettes','All recipes')+' ('+RX_DISHES.length+')'}</button></div>
+  <div class="cb-lbl">💬 ${L('أسئلة','Questions','Questions')}</div>
+  <div class="chat-sugs cb-chips">
+    ${q('🔥',L('شنوة العروض اليوم؟','Quelles sont les promos du moment ?','What are the current deals?'))}
+    ${q('🌙',L('شنوة نطيب الليلة؟','Une idée de plat pour ce soir ?','A dinner idea for tonight?'))}
+    ${q('🐟',L('شنوة التوابل اللي تلزم للحوت؟','Quelles épices pour le poisson ?','Which spices for fish?'))}
+    ${q('💛',L('فوائد الكركم','Bienfaits du curcuma','Turmeric benefits'))}
+    ${q('🏆',L('كيفاش يخدم برنامج الولاء؟','Comment marche la fidélité ?','How does the loyalty program work?'))}
+  </div>`;
+}
+function cbRow(i,r,sub){
+  const on=r.q>0, pr=r.p.pp||r.p.p||0, nm=L(r.p.ar||r.p.fr,r.p.fr||r.p.ar,r.p.fr||r.p.ar);
+  return `<div class="cb-row${on?'':' off'}">
+    <button class="cb-chk${on?' on':''}" onclick="cbTog(${i},'${r.p.id}')" aria-label="${esc(nm)}">${on?'✓':''}</button>
+    <div class="cb-img">${pimg(r.p.e)}</div>
+    <div class="cb-info"><div class="cb-pn">${esc(nm)}${r.p.u?` <span class="cb-u"><bdi${S.lang==='ar'?'':' dir="ltr"'}>${esc(r.p.u)}</bdi></span>`:''}${r.p.pp?' <span class="cb-promo">🔥 promo</span>':''}</div>${sub?`<div class="cb-pq">${esc(sub)}</div>`:''}</div>
+    <div class="cb-side"><div class="cb-pr">${fp(pr*(on?r.q:1))}</div>${on?`<span class="cb-step sm"><button onclick="cbQty(${i},'${r.p.id}',-1)">−</button><span>${r.q}</span><button onclick="cbQty(${i},'${r.p.id}',1)">+</button></span>`:''}</div>
+  </div>`;
+}
+function cbFoot(i,st,total,n){
+  if(st.added)return `<div class="cb-ft"><button class="cb-btn done" disabled>✓ ${L('تمت الإضافة للسلة','Ajouté au panier','Added to cart')}</button><button class="cb-btn alt" onclick="cbGoCart()">⚡ ${L('كمّل الطلب','Finaliser la commande','Go to checkout')}</button></div>`;
+  return `<div class="cb-ft">
+    <div class="cb-tot"><span>${L('المجموع','Total','Total')} (${n} ${n===1?L('منتج','produit','product'):L('منتجات','produits','products')})</span><span>${fp(total)}</span></div>
+    <div class="cb-note">${L('خصم الولاء والتوصيل يتحسبوا في السلة','Remise fidélité et livraison calculées au panier','Loyalty discount and delivery are calculated in the cart')}</div>
+    <button class="cb-btn" ${n?'':'disabled'} onclick="cbAdd(${i},0)">🛒 ${L('أضف للسلة','Ajouter au panier','Add to cart')}</button>
+    <button class="cb-btn alt" ${n?'':'disabled'} onclick="cbAdd(${i},1)">⚡ ${L('اطلب توّا','Commander maintenant','Order now')}</button>
+  </div>`;
+}
+function cbRecipeCard(m,i){
+  const v=rxView(m); if(!v)return '';
+  const n=v.shop.filter(r=>r.q>0).length;
+  return `<div class="cb-card">
+    <div class="cb-hd"><div class="cb-emo">${v.d.e||'🍲'}</div><div><div class="cb-tt">${esc(L(v.d.ar,v.d.fr,v.d.en))}</div><div class="cb-sub">${L('المكونات بالأسعار متاع محلنا','Ingrédients et prix de notre boutique','Ingredients and prices from our shop')}</div></div></div>
+    <div class="cb-srv">👥 ${L('لـ','Pour','For')} <span class="cb-step"><button onclick="cbSrv(${i},-1)" ${m.rx.added?'disabled':''}>−</button><span>${v.srv}</span><button onclick="cbSrv(${i},1)" ${m.rx.added?'disabled':''}>+</button></span> ${L('أشخاص','personnes','people')}</div>
+    ${v.shop.length?`<div class="cb-sec">🛒 ${L('متوفر في محلنا','Disponible chez nous','Available in our shop')} (${v.shop.length})</div>${v.shop.map(r=>cbRow(i,r,r.labs.join(' · ')+(r.opt?' · '+L('اختياري','facultatif','optional'):''))).join('')}`
+      :`<div class="cb-fresh">${L('ما لقيناش منتجات هذه الوصفة في الكتالوج توّا.','Aucun produit de cette recette dans le catalogue pour le moment.','No products for this recipe in the catalogue right now.')}</div>`}
+    ${v.fresh.length?`<div class="cb-sec">🥬 ${L('تشريه طازج','À prévoir (produits frais)','To buy fresh')}</div><div class="cb-fresh">${v.fresh.map(x=>`${esc(x.lab)} <b><bdi>${esc(x.qt)}</bdi></b>${x.opt?' ('+L('اختياري','facultatif','optional')+')':''}`).join(' · ')}</div>`:''}
+    ${v.shop.length?cbFoot(i,m.rx,v.total,n):''}
+  </div>`;
+}
+function cbProdRows(m){
+  return (m.pr.items||[]).map(it=>{const p=PRODS.find(x=>x.id===it.id);if(!p)return null;const s=m.pr.sel&&m.pr.sel[p.id];return{p,packs:it.q||1,q:s!=null?s:(it.q||1)};}).filter(Boolean);
+}
+function cbProdCard(m,i){
+  const rows=cbProdRows(m); if(!rows.length)return '';
+  const n=rows.filter(r=>r.q>0).length, total=rows.reduce((a,r)=>a+r.q*(r.p.pp||r.p.p||0),0);
+  return `<div class="cb-card"><div class="cb-sec">🛒 ${L('منتجات مقترحة','Produits suggérés','Suggested products')}</div>${rows.map(r=>cbRow(i,r,'')).join('')}${cbFoot(i,m.pr,total,n)}</div>`;
+}
+function cbMsg(m,i){
+  if(!m)return '';
+  if(m.typing)return `<div class="bubble bot cb-typing">⏳ ${L('نحضّر في الجواب...','Je prépare la réponse…','Preparing the answer…')}</div>`;
+  const txt=m.t?`<div class="bubble ${m.r==='usr'?'usr':'bot'}" dir="auto" style="text-align:start">${cbFmt(m.t)}</div>`:'';
+  return txt+(m.rx?cbRecipeCard(m,i):'')+(m.pr?cbProdCard(m,i):'')+(m.menu?cbChips(CB_POP):'');
+}
+
+/* ── Actions sur les fiches ── */
+function cbSt(i){const m=S.msgs[i];return m&&(m.rx||m.pr);}
+function cbRowsOf(i){const m=S.msgs[i];if(!m)return[];if(m.rx){const v=rxView(m);return v?v.shop:[];}return m.pr?cbProdRows(m):[];}
+function cbTog(i,pid){
+  const st=cbSt(i); if(!st||st.added)return;
+  const r=cbRowsOf(i).find(x=>x.p.id===pid); if(!r)return;
+  st.sel=st.sel||{}; st.sel[pid]=r.q>0?0:Math.max(1,r.packs||1); cbRender();
+}
+function cbQty(i,pid,d){
+  const st=cbSt(i); if(!st||st.added)return;
+  const r=cbRowsOf(i).find(x=>x.p.id===pid); if(!r)return;
+  st.sel=st.sel||{}; st.sel[pid]=Math.max(0,Math.min(20,r.q+d)); cbRender();
+}
+function cbSrv(i,d){
+  const m=S.msgs[i]; if(!m||!m.rx||m.rx.added)return;
+  const off={}; Object.keys(m.rx.sel||{}).forEach(k=>{if(m.rx.sel[k]===0)off[k]=0;});
+  m.rx.srv=Math.max(1,Math.min(30,(m.rx.srv||4)+d)); m.rx.sel=off; cbRender();
+}
+function cbAdd(i,go){
+  const m=S.msgs[i], st=m&&(m.rx||m.pr); if(!st)return;
+  if(!st.added){
+    const rows=cbRowsOf(i).filter(r=>r.q>0);
+    if(!rows.length){toast(cbT(L('اختار منتج على الأقل','Choisissez au moins un produit','Select at least one product')),'⚠️');return;}
+    rows.forEach(r=>{S.cart[r.p.id]=(S.cart[r.p.id]||0)+r.q;if(db&&S.user?.id)syncCart(r.p.id,S.cart[r.p.id]);});
+    st.added=true;
+    const k=rows.length;
+    toast(cbT(k===1?L('تمت إضافة منتج للسلة','1 produit ajouté au panier','1 product added to cart'):L(`تمت إضافة ${k} منتجات للسلة`,`${k} produits ajoutés au panier`,`${k} products added to cart`)),'🛒');
+  }
+  if(go){cbGoCart();return;}
+  cbRender();
+}
+function cbGoCart(){setTab('cart');}
+function cbAskDish(id){
+  const d=RX_DISHES.find(x=>x.id===id); if(!d)return;
+  sendAI(L(`نحب نطيب ${d.ar}`,`Je veux préparer : ${d.fr}`,`I want to cook ${d.en}`));
+}
+function cbReset(){S.msgs=[];S._cbAll=false;render();}
+
+/* ── Réponse locale quand l'assistant ne répond pas ── */
+const CB_STOP=new Set(['les','des','pour','avec','une','est','que','qui','vous','avez','quoi','quel','quelle','quels','comment','combien','prix','what','the','and','you','have','how','much','price','عندكم','عندك','شنوة','شنو','فما','نحب','نحبو','كيفاش','قداش','بقداش','برشا','اريد','هل','على','في','من','مع','الى','هذا','هذي','ماذا','كم','سعر','bonjour','salut','merci','مرحبا','عسلامه','شكرا','يعطيك','hello','thanks']);
+function cbFallback(msg,det){
+  if(det)return{r:'bot',t:L(`${det.dish.e} هذه وصفة ${det.dish.ar} لـ ${det.srv} أشخاص. المكونات المتوفرة في محلنا موجودة في البطاقة بالأسعار، وتنجم تزيدهم للسلة مباشرة.`,`${det.dish.e} Voici ${det.dish.fr} pour ${det.srv} personnes. Les ingrédients disponibles dans notre boutique sont dans la fiche avec leurs prix : ajoutez-les au panier en un clic.`,`${det.dish.e} Here is ${det.dish.en} for ${det.srv} people. The ingredients we sell are in the card with their prices: add them to your cart in one tap.`),rx:{id:det.dish.id,srv:det.srv,sel:{}}};
+  const n=rxNorm(msg);
+  if(/promo|عرض|عروض|بروم|solde|deal|تخفيض/.test(n)){
+    const pp=PRODS.filter(p=>p.pp).slice(0,6);
+    if(pp.length)return{r:'bot',t:L('🔥 العروض الحالية في محلنا:','🔥 Les promos du moment dans notre boutique :','🔥 Current deals in our shop:'),pr:{items:pp.map(p=>({id:p.id,q:1})),sel:{}}};
+  }
+  const words=n.split(' ').filter(w=>w.length>=3&&!CB_STOP.has(w)&&!/^\d+$/.test(w));
+  const hits=words.length?rxIdx().filter(e=>words.some(w=>e.t.has(w)||(w.length>=4&&e.n.indexOf(w)>=0))).map(e=>e.p):[];
+  if(hits.length)return{r:'bot',t:L('هذا اللي لقيتو في محلنا 👇','Voici ce que j\'ai trouvé dans notre boutique 👇','Here is what I found in our shop 👇'),pr:{items:hits.slice(0,6).map(p=>({id:p.id,q:1})),sel:{}}};
+  return{r:'bot',t:L('المساعد مش متوفر توّا 🙏\nاختار وصفة وتلقى المكونات بالأسعار مباشرة:','L\'assistant est momentanément indisponible 🙏\nChoisissez une recette pour voir les ingrédients avec leurs prix :','The assistant is temporarily unavailable 🙏\nPick a recipe to see the ingredients with prices:'),menu:true};
+}
+
+/* ── Envoi d'un message ── */
+async function sendAI(msg){
+  msg=String(msg||'').trim(); if(!msg||S._cbBusy)return;
+  if(getRemainingMsgs()===0){toast(cbT(L(`وصلت للحد اليومي (${MAX_MSGS_PER_DAY} رسالة)`,`Limite de ${MAX_MSGS_PER_DAY} messages par jour atteinte`,`Daily limit of ${MAX_MSGS_PER_DAY} messages reached`)),'⚠️');return;}
+  S._cbBusy=true;
+  const det=rxDetect(msg), history=cbHistory();
+  S.msgs=S.msgs.filter(m=>m&&!m.typing);
+  S.msgs.push({r:'usr',t:msg});
+  if(S.msgs.length>40)S.msgs.splice(0,S.msgs.length-40);
+  S.msgs.push({r:'bot',typing:true});
+  render();
+  const cat=cbCatalog();
+  let bot;
+  try{
+    const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+    const tm=ctrl?setTimeout(()=>ctrl.abort(),30000):null;
+    const res=await fetch(AI_URL,{method:'POST',signal:ctrl?ctrl.signal:undefined,headers:{'Content-Type':'application/json','Authorization':'Bearer '+AI_KEY},
+      body:JSON.stringify({message:msg,history,lang:S.lang,catalog:cat.text,dishes:rxDishIndex(),context:det?rxContext(det):'',user_id:S.user?.id||null,v:3})});
+    if(tm)clearTimeout(tm);
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||!data||typeof data.reply!=='string'||!data.reply.trim())throw new Error((data&&data.error)||('HTTP '+res.status));
+    incAI();
+    bot={r:'bot',t:data.reply};
+    let rec=det;
+    if(!rec&&data.recipe&&data.recipe.id){const d=RX_DISHES.find(x=>x.id===data.recipe.id);if(d)rec={dish:d,srv:Math.max(1,Math.min(30,parseInt(data.recipe.servings,10)||d.srv||4))};}
+    if(rec)bot.rx={id:rec.dish.id,srv:rec.srv,sel:{}};
+    else if(Array.isArray(data.cart)&&data.cart.length){
+      const items=[];
+      data.cart.forEach(c=>{const k=parseInt(String(c&&c.ref||'').replace(/\D/g,''),10),id=k?cat.refs[k-1]:null;if(id&&!items.some(x=>x.id===id))items.push({id,q:Math.max(1,Math.min(20,parseInt(c.qty,10)||1))});});
+      if(items.length)bot.pr={items:items.slice(0,8),sel:{}};
+    }
+  }catch(e){
+    console.log('Assistant IA — réponse locale :',e&&e.message);
+    bot=cbFallback(msg,det);
+  }
+  S.msgs=S.msgs.filter(m=>m&&!m.typing);
+  S.msgs.push(bot);
+  S._cbBusy=false;
+  S._cbFocus=true;
   render();
 }
 
