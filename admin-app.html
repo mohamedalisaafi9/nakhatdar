@@ -710,7 +710,7 @@ function renderOrders() {
   <div class="card">
     <div class="table-wrap">
       <table>
-        <thead><tr><th>N° Commande</th><th>Client</th><th>Téléphone</th><th>Total</th><th>Zone</th><th>Statut</th><th>Livreur</th><th>Actions</th></tr></thead>
+        <thead><tr><th>N° Commande</th><th>Client</th><th>Téléphone</th><th>Total</th><th>Paiement</th><th>Zone</th><th>Statut</th><th>Livreur</th><th>Actions</th></tr></thead>
         <tbody>${orders.map(o=>`
         <tr>
           <td><code style="font-size:11px;color:var(--green)">${o.id}</code></td>
@@ -2201,6 +2201,88 @@ function renderModal() {
     </div>
   </div>`;}
 
+/* ═══════ PAIEMENT PAR CARTE (Flouci) — affichage admin ═══════ */
+const PAY_ST_FR={
+  paid:['💳 Payée','#e8f5e9','#2e7d32'],
+  pending:['💳 En attente','#fff3e0','#e65100'],
+  failed:['💳 Refusée','#ffebee','#c62828'],
+  expired:['💳 Expirée','#ffebee','#c62828'],
+  review:['💳 À vérifier','#fff8e1','#8d6e00'],
+  refunded:['💳 Remboursée','#ede7f6','#4527a0'],
+  unpaid:['💳 Non payée','#ffebee','#c62828']
+};
+const PAYROW_ST_FR={paid:'Payé',pending:'En attente',failed:'Refusé',expired:'Expiré',review:'Montant différent — à vérifier',canceled:'Abandonné (passé en livraison)'};
+function payBadge(o){
+  const m=o.pay_method||'cod',s=o.pay_status||'unpaid';
+  if(m!=='card'&&s!=='paid')return `<span style="font-size:11px;color:var(--text-mid)">💵 Livraison</span>`;
+  const b=PAY_ST_FR[s]||PAY_ST_FR.unpaid;
+  return `<span style="background:${b[1]};color:${b[2]};font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap">${b[0]}</span>`;
+}
+function payDate(d){try{return new Date(d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return d||'';}}
+function renderPayBox(o){
+  const m=o.pay_method||'cod',s=o.pay_status||'unpaid';
+  if(m!=='card'&&s!=='paid')return `<div style="padding:10px;background:var(--gold-pale);border-radius:8px;font-size:12px;color:var(--green-dark);font-weight:600;display:flex;align-items:center;gap:6px">
+    💵 Paiement à la livraison (COD)</div>`;
+  const id=o.real_id||o.id;
+  if(!adminState.payRows)adminState.payRows={};
+  if(adminState.payRows[id]===undefined){adminState.payRows[id]=null;loadOrderPayments(id);}
+  const rows=adminState.payRows[id]||[];
+  const nPaid=rows.filter(r=>r.status==='paid').length;
+  const b=PAY_ST_FR[s]||PAY_ST_FR.unpaid;
+  const paid=s==='paid';
+  return `<div style="border:1.5px solid ${paid?'#a5d6a7':'#ffcc80'};background:${paid?'#f1f8e9':'#fffaf0'};border-radius:10px;padding:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <span style="font-weight:800;font-size:13px;color:var(--green-dark)">Paiement par carte (Flouci)</span>
+      <span style="background:${b[1]};color:${b[2]};font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px">${b[0]}</span>
+    </div>
+    ${paid?`<div style="font-size:12px;color:var(--text-mid);line-height:1.7">
+      Montant encaissé : <b style="color:var(--green-dark)">${o.paid_amount!=null?o.paid_amount.toFixed(3):o.total.toFixed(3)} DT</b><br>
+      Payé le : <b>${esc(payDate(o.paid_at))}</b><br>
+      Référence Flouci : <code style="font-size:11px">${esc(o.pay_ref||'—')}</code></div>`
+    :`<div style="font-size:12px;color:#8a5a00;line-height:1.6">${s==='pending'?'Le client n\'a pas encore terminé le paiement. Ne préparez pas avant « Payée ».'
+      :s==='review'?'Flouci a confirmé un montant différent de la commande : contrôlez dans le tableau de bord Flouci avant de livrer.'
+      :'Le paiement n\'a pas abouti. Appelez le client : il peut réessayer depuis l\'app ou payer à la livraison.'}</div>`}
+    ${paid&&o.status==='cancelled'?`<div style="margin-top:8px;padding:8px;background:#ffebee;border-radius:8px;font-size:12px;font-weight:700;color:#c62828">⚠️ Commande annulée mais payée : remboursez le client depuis app.flouci.com.</div>`:''}
+    ${nPaid>1?`<div style="margin-top:8px;padding:8px;background:#ffebee;border-radius:8px;font-size:12px;font-weight:700;color:#c62828">⚠️ ${nPaid} paiements réussis pour cette commande : remboursez le doublon depuis app.flouci.com.</div>`:''}
+    ${rows.length?`<div style="margin-top:10px;border-top:1px dashed var(--border);padding-top:8px">
+      <div style="font-size:11px;font-weight:700;color:var(--text-mid);margin-bottom:4px">Tentatives (${rows.length})</div>
+      ${rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:3px 0">
+        <span>${esc(payDate(r.created_at))} · <code>${esc(r.provider_payment_id)}</code></span>
+        <span style="font-weight:700">${esc(PAYROW_ST_FR[r.status]||r.status)} · ${(r.amount_mil/1000).toFixed(3)} DT${r.method?' · '+esc(r.method):''}</span></div>`).join('')}
+    </div>`:''}
+    ${!paid?`<button class="btn btn-outline btn-sm" style="margin-top:10px" onclick="adminPayVerify('${id}')">🔄 Vérifier auprès de Flouci</button>`:''}
+  </div>`;
+}
+async function loadOrderPayments(id){
+  if(!db)return;
+  try{
+    const{data,error}=await db.from('payments')
+      .select('provider_payment_id,status,amount_mil,method,created_at')
+      .eq('order_id',id).order('created_at',{ascending:false});
+    adminState.payRows[id]=error?[]:(data||[]);
+  }catch(e){adminState.payRows[id]=[];}
+  if(adminState.modal)render();
+}
+async function adminPayVerify(id){
+  if(!db)return;
+  toast('Vérification auprès de Flouci…');
+  try{
+    const{data:{session}}=await db.auth.getSession();
+    const r=await fetch(SUPA_URL+'/functions/v1/flouci',{method:'POST',
+      headers:{'Content-Type':'application/json',apikey:SUPA_KEY,Authorization:'Bearer '+(session?.access_token||'')},
+      body:JSON.stringify({action:'verify',order_id:id})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+    const lbl={paid:'payée ✅',pending:'toujours en attente',failed:'refusée',expired:'expirée',review:'à vérifier (montant différent)',canceled:'abandonnée'}[j.status]||j.status;
+    toast('Paiement '+lbl,j.status==='paid'?undefined:'warning');
+  }catch(e){toast('Vérification impossible : '+e.message,'error');}
+  delete adminState.payRows[id];
+  await loadAdminData();
+  const o=MOCK.orders.find(x=>x.real_id===id);
+  if(o&&adminState.modal)adminState.editItem=o;
+  render();
+}
+
 function renderOrderDetail(o) {
   if (!o) return '';
   return `
@@ -2290,9 +2372,7 @@ function renderOrderDetail(o) {
     </div>
   </div>
 
-  <div style="padding:10px;background:var(--gold-pale);border-radius:8px;font-size:12px;color:var(--green-dark);font-weight:600;display:flex;align-items:center;gap:6px">
-    💵 Paiement à la livraison (COD)
-  </div>`;}
+  ${renderPayBox(o)}`;}
 
 function renderAssignDriverModal(o) {
   if (!o) return renderOrderDetail(o);
@@ -2321,13 +2401,14 @@ function renderOrders() {
   <div class="card">
     <div class="table-wrap">
       <table>
-        <thead><tr><th>N° Commande</th><th>Client</th><th>Téléphone</th><th>Total</th><th>Zone</th><th>Statut</th><th>Livreur</th><th>Actions</th></tr></thead>
-        <tbody>${orders.length===0?`<tr><td colspan="8" style="text-align:center;color:var(--text-mid);padding:30px">Aucune commande trouvée</td></tr>`:orders.map(o=>`
+        <thead><tr><th>N° Commande</th><th>Client</th><th>Téléphone</th><th>Total</th><th>Paiement</th><th>Zone</th><th>Statut</th><th>Livreur</th><th>Actions</th></tr></thead>
+        <tbody>${orders.length===0?`<tr><td colspan="9" style="text-align:center;color:var(--text-mid);padding:30px">Aucune commande trouvée</td></tr>`:orders.map(o=>`
         <tr>
           <td><code style="font-size:11px;color:var(--green);font-weight:700">${o.id}</code></td>
           <td style="font-weight:600">${o.customer}</td>
           <td style="color:var(--text-mid)">${o.phone}</td>
           <td style="font-weight:800;color:var(--green-dark)">${o.total.toFixed(3)} DT</td>
+          <td>${payBadge(o)}</td>
           <td style="font-size:12px">📍 ${o.zone}</td>
           <td>
             <select class="status-select" onchange="updateOrderStatus('${o.id}',this.value)">
@@ -3134,7 +3215,12 @@ async function loadAdminData() {
         city: o.city,
         area: o.area,
         street: o.street,
-        house: o.house_number
+        house: o.house_number,
+        pay_method: o.payment_method || 'cod',
+        pay_status: o.payment_status || 'unpaid',
+        pay_ref: o.payment_ref || null,
+        paid_at: o.paid_at || null,
+        paid_amount: o.paid_amount != null ? parseFloat(o.paid_amount) : null
       }));
       MOCK.stats.totalOrders = orders.length;
       MOCK.stats.pendingOrders = orders.filter(o => o.status==='received'||o.status==='preparing').length;
@@ -3314,6 +3400,13 @@ function listenOrders() {
         const existing = MOCK.orders.find(x => x.real_id === o.id || x.id === o.order_number);
         if (existing) {
           existing.status = o.status;
+          if (o.payment_status && existing.pay_status !== o.payment_status) {
+            if (o.payment_status === 'paid') toast('💳 Paiement reçu — ' + (o.order_number || ''));
+            existing.pay_status = o.payment_status; existing.pay_method = o.payment_method;
+            existing.pay_ref = o.payment_ref; existing.paid_at = o.paid_at;
+            existing.paid_amount = o.paid_amount != null ? parseFloat(o.paid_amount) : null;
+            if (adminState.payRows) delete adminState.payRows[o.id];
+          }
           MOCK.stats.pendingOrders = MOCK.orders.filter(x=>x.status==='received'||x.status==='preparing').length;
           safeRender();
         }

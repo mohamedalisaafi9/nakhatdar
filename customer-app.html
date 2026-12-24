@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1a4731">
 <meta name="mobile-web-app-capable" content="yes">
 <!-- Cache version - change this number to force update -->
-<meta name="app-version" content="2.3.0">
+<meta name="app-version" content="2.4.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="نكهة الدار">
 <link rel="manifest" href="/manifest.json">
@@ -336,6 +336,34 @@ body{background:var(--bei);color:var(--td);direction:rtl}
 .success-icon{font-size:70px;margin-bottom:16px}
 .success-title{font-size:20px;font-weight:900;color:var(--gd);margin-bottom:6px}
 .order-num{background:var(--gp);border-radius:var(--r14);padding:10px 20px;font-size:16px;font-weight:900;color:var(--gd);display:inline-block;margin-bottom:16px}
+/* ── Paiement par carte (Flouci) ── */
+.pay-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px}
+.pay-opt{display:flex;flex-direction:column;align-items:stretch;gap:2px;background:var(--wh);border:1.5px solid var(--bm);border-radius:var(--r14);padding:9px 11px 10px;cursor:pointer;font-family:inherit;text-align:start;color:var(--td);min-width:0}
+.pay-opt.on{border-color:var(--g);background:var(--gp)}
+.pay-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.pay-ic{font-size:20px;line-height:1}
+.pay-opt b{font-size:13px;font-weight:800;color:var(--gd)}
+.pay-opt small{font-size:11px;color:var(--tm);line-height:1.3}
+.pay-rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--bm);flex-shrink:0;box-sizing:border-box;background:var(--wh)}
+.pay-opt.on .pay-rd{border:5px solid var(--g)}
+.pay-wrap .success-title{line-height:1.4}
+.pay-amt{font-size:14px;color:var(--tm);margin:-4px 0 12px}
+.pay-amt strong{color:var(--g)}
+.pay-note{background:var(--bei);border-radius:var(--r14);padding:12px 14px;font-size:13px;line-height:1.55;color:var(--tm);margin:0 0 6px}
+.pay-call{background:var(--gop);border:1.5px solid var(--go);border-radius:var(--r14);padding:12px 14px;font-size:13px;font-weight:700;color:var(--gd);line-height:1.5;margin:12px 0 0}
+.pay-badge{display:inline-flex;margin:0 auto 4px}
+.pay-alt{width:100%;background:var(--wh);color:var(--gd);border:1.5px solid var(--gd);border-radius:var(--r22);padding:12px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:10px}
+.pay-wrap button[disabled]{opacity:.55;pointer-events:none}
+.pay-spin{width:46px;height:46px;margin:10px auto 18px;border-radius:50%;border:4px solid var(--gp);border-top-color:var(--g);animation:pay-rot .8s linear infinite}
+@keyframes pay-rot{to{transform:rotate(360deg)}}
+.op-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 14px;border-bottom:1px solid var(--bei)}
+.op-b{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--bei);color:var(--tm)}
+.op-b.ok{background:var(--gp);color:var(--g)}
+.op-b.wait{background:#fff3e0;color:#e65100}
+.op-b.ko{background:#ffebee;color:var(--rd)}
+.op-acts{display:flex;gap:6px;flex-wrap:wrap}
+.op-btn{background:var(--wh);color:var(--gd);border:1.5px solid var(--gd);border-radius:20px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
+.op-btn.pay{background:var(--g);border-color:var(--g);color:#fff}
 
 /* SUBPAGE HEADER */
 .sub-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bei);background:var(--wh);flex-shrink:0;position:sticky;top:0;z-index:10}
@@ -1112,7 +1140,10 @@ async function loadReferralData(){
 
 /* ── CART ── */
 function renderCart(){
+  if(S.payBusy)return renderPayBusy();
+  if(S.payScreen)return renderPayScreen();
   if(S.orderDone&&S.lastOrder)return renderSuccess();
+  if(db&&S.user?.id&&S._payCfg===undefined)payCheck();
   const items=PRODS.filter(p=>S.cart[p.id]);
   if(!items.length)return `<div class="cart-empty">
     <div style="font-size:60px;margin-bottom:12px">🛒</div>
@@ -1170,7 +1201,7 @@ function renderCart(){
         💰 ${T('usecredit')} (${fp(S.referralCredit)})
       </label>
     </div>`:''}
-    <div class="cod-badge">${T('cod')}</div>
+    <div class="cod-badge">${T('cod')}${S._payCfg?' · 💳 '+L('أو بالبطاقة البنكية','ou par carte bancaire','or by bank card'):''}</div>
     <button class="ck-btn" onclick="S.modal='delivery';render()">🚚 ${T('checkout')}</button>
   </div>`;}
 
@@ -1201,6 +1232,7 @@ function renderSuccess(){
 /* ── DELIVERY MODAL ── */
 function renderDelivery(){
   if(!S.df.phone&&S.user?.phone)S.df.phone=S.user.phone;
+  if(db&&S.user?.id&&S._payCfg===undefined)payCheck();
   const govs=[...new Set(ZONES.map(z=>z.gov))];
   const cities=[...new Set(ZONES.filter(z=>z.gov===S.df.gov).map(z=>z.city))];
   const areas=ZONES.filter(z=>z.gov===S.df.gov&&z.city===S.df.city&&z.area);
@@ -1235,8 +1267,7 @@ function renderDelivery(){
       <div style="background:var(--gp);border-radius:var(--r14);padding:10px 14px;font-size:13px;font-weight:700;color:var(--gd);display:flex;justify-content:space-between;margin-bottom:12px">
         <span>${T('delfee')}</span><span>${fp(fee)}</span>
       </div>
-      <div class="cod-badge">${T('cod')}</div>
-      <button class="confirm-btn" onclick="placeOrder()">✅ ${T('confirm')}</button>
+      <div id="pay-choice">${payChoiceHTML()}</div>
     </div>
   </div>`;}
 
@@ -1363,6 +1394,231 @@ function renderAI(){
     </div>
   </div>`;}
 
+/* ═══════ PAIEMENT PAR CARTE (Flouci) ═══════
+   La fonction Edge « flouci » crée le paiement, Flouci affiche sa page sécurisée,
+   puis renvoie le client ici avec ?pay=ok|ko&o=<commande>&payment_id=<id>.
+   Le montant vient toujours de la commande enregistrée, jamais de l'app. */
+const PAY_UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function payCall(action,payload){
+  if(!db)throw Object.assign(new Error('offline'),{code:'OFFLINE'});
+  const{data:{session}}=await db.auth.getSession();
+  const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),25000);
+  try{
+    const r=await fetch(SUPA_URL+'/functions/v1/flouci',{method:'POST',signal:ctrl.signal,
+      headers:{'Content-Type':'application/json',apikey:SUPA_KEY,Authorization:'Bearer '+(session?.access_token||SUPA_KEY)},
+      body:JSON.stringify(Object.assign({action},payload||{}))});
+    let j={};try{j=await r.json();}catch(e){}
+    if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{code:j.error||('HTTP_'+r.status)});
+    return j;
+  }catch(e){
+    if(!e.code)e.code=e.name==='AbortError'?'TIMEOUT':'NETWORK';
+    throw e;
+  }finally{clearTimeout(tm);}
+}
+
+// La carte est-elle proposée ? (une seule question par ouverture de l'app)
+function payCheck(){
+  if(S._payCfg!==undefined)return Promise.resolve(S._payCfg);
+  if(!S._payCfgP){
+    S._payCfgP=payCall('config').then(j=>!!j.card).catch(()=>false).then(c=>{
+      S._payCfg=c;S._payCfgP=null;
+      if(c)payRefreshChoice();
+      return c;
+    });
+  }
+  return S._payCfgP;
+}
+function payRefreshChoice(){
+  const el=document.getElementById('pay-choice');
+  if(el){el.innerHTML=payChoiceHTML();return;}
+  if(S.tab==='cart'&&!S.modal&&!S.payScreen&&!S.payBusy)render();
+}
+function setPayMethod(m){
+  S.payMethod=m==='card'?'card':'cod';
+  const el=document.getElementById('pay-choice');
+  if(el)el.innerHTML=payChoiceHTML();else render();
+}
+function payChoiceHTML(){
+  if(S._payCfg!==true){
+    S.payMethod='cod';
+    return `<div class="cod-badge">${T('cod')}</div>
+      <button class="confirm-btn" onclick="placeOrder()">✅ ${T('confirm')}</button>`;
+  }
+  const m=S.payMethod==='card'?'card':'cod';
+  const opt=(k,ic,t,d)=>`<button type="button" class="pay-opt${m===k?' on':''}" onclick="setPayMethod('${k}')" aria-pressed="${m===k}">
+      <span class="pay-top"><span class="pay-ic">${ic}</span><span class="pay-rd"></span></span><b>${t}</b><small>${d}</small></button>`;
+  return `<div class="pay-opts">
+      ${opt('cod','💵',L('عند الاستلام','À la livraison','On delivery'),L('نقداً للموزّع','En espèces au livreur','Cash to the driver'))}
+      ${opt('card','💳',L('بطاقة بنكية','Carte bancaire','Bank card'),L('دفع آمن عبر Flouci','Sécurisé par Flouci','Secured by Flouci'))}
+    </div>
+    <button class="confirm-btn" onclick="placeOrder()">${m==='card'
+      ?'💳 '+L('تأكيد والدفع بالبطاقة','Confirmer et payer par carte','Confirm and pay by card')
+      :T('confirm')}</button>`;
+}
+
+// Crée le paiement puis ouvre la page Flouci
+async function payStart(orderId,num,total){
+  S.payScreen=null;
+  S.payBusy={num};
+  render();
+  try{
+    const j=await payCall('create',{order_id:orderId});
+    if(!j.link)throw Object.assign(new Error('no link'),{code:'FLOUCI_ERROR'});
+    try{localStorage.setItem('nd_pay',JSON.stringify({o:orderId,num:j.order_number||num||'',total:j.amount_mil?j.amount_mil/1000:total,at:Date.now()}));}catch(e){}
+    location.href=j.link;
+  }catch(e){
+    console.log('Paiement carte :',e.code||e.message);
+    S.payBusy=null;
+    if(e.code==='ALREADY_PAID'){S.payScreen={o:orderId,num,total,status:'paid'};}
+    else{S.payScreen={o:orderId,num,total,status:'start_failed'};}
+    S.tab='cart';
+    render();
+  }
+}
+
+// Retour depuis Flouci, ou paiement laissé en suspens à la dernière ouverture
+function payResume(){
+  const ret=S._payRet;S._payRet=null;
+  let st=null;try{st=JSON.parse(localStorage.getItem('nd_pay')||'null');}catch(e){}
+  if(!ret&&(!st||Date.now()-(st.at||0)>6*3600e3)){if(st)localStorage.removeItem('nd_pay');return;}
+  const o=(ret&&ret.o)||(st&&st.o);
+  if(!o||!PAY_UUID.test(o))return;
+  const same=st&&st.o===o;
+  S.payScreen={o,pid:(ret&&ret.pid)||'',num:same?st.num:'',total:same?st.total:null,status:'checking',back:ret?(ret.ok?'ok':'ko'):''};
+  S.tab='cart';S.subPage=null;S.modal=null;S.orderDone=false;
+  render();
+  payVerify();
+}
+async function payVerify(){
+  const ps=S.payScreen;if(!ps)return;
+  ps.status='checking';render();
+  try{
+    const j=await payCall('verify',{order_id:ps.o,payment_id:ps.pid||undefined});
+    ps.status=j.status||'pending';
+    if(j.order_number)ps.num=j.order_number;
+    if(j.amount_mil)ps.total=j.amount_mil/1000;
+  }catch(e){
+    ps.status=e.code==='PAYMENT_NOT_FOUND'?'start_failed':e.code==='ALREADY_PAID'?'paid':'verify_error';
+  }
+  if(ps.status==='paid'){try{localStorage.removeItem('nd_pay');}catch(e){}}
+  S._ordersLoaded=false;
+  if(S.payScreen===ps)render();
+}
+async function payToCod(){
+  const ps=S.payScreen;if(!ps)return;
+  ps.busy=true;render();
+  try{
+    const{error}=await db.rpc('pay_switch_cod',{p_order_id:ps.o});
+    if(error)throw error;
+    ps.status='cod_done';payForget();
+  }catch(e){
+    const paid=/ALREADY_PAID/.test(e.message||'');
+    if(paid)ps.status='paid';
+    else toast(L('تعذّر تغيير طريقة الدفع، أعد المحاولة','Impossible de changer le mode de paiement, réessayez','Could not change the payment method, try again'),'⚠️');
+  }
+  ps.busy=false;S._ordersLoaded=false;render();
+}
+function payRetry(){const ps=S.payScreen;if(ps)payStart(ps.o,ps.num,ps.total);}
+function payForget(){try{localStorage.removeItem('nd_pay');}catch(e){}}
+function payClose(){payForget();S.payScreen=null;setTab('home');}
+
+// Depuis « Mes commandes »
+function payFromOrders(id){
+  const o=S.orderHistory.find(x=>x.id===id);
+  S.subPage=null;S.tab='cart';S.orderDone=false;
+  payStart(id,o?.num||'',o?.total||null);
+}
+async function payCodFromOrders(id){
+  if(!confirm(L('الدفع عند الاستلام لهذا الطلب؟','Payer cette commande à la livraison ?','Pay this order on delivery?')))return;
+  try{
+    const{error}=await db.rpc('pay_switch_cod',{p_order_id:id});
+    if(error)throw error;
+    payForget();
+    toast(L('تم: الدفع عند الاستلام','C\'est noté : paiement à la livraison','Noted: cash on delivery'),'💵');
+  }catch(e){toast(L('تعذّر تغيير طريقة الدفع','Impossible de changer le mode de paiement','Could not change the payment method'),'⚠️');}
+  await loadMyOrders();render();
+}
+
+const PAY_LBL={
+  pending:()=>L('الدفع في الانتظار','Paiement en attente','Payment pending'),
+  failed:()=>L('تم رفض الدفع','Paiement refusé','Payment declined'),
+  expired:()=>L('انتهت مدة الدفع','Paiement expiré','Payment expired'),
+  review:()=>L('الدفع قيد المراجعة','Paiement en vérification','Payment under review'),
+  unpaid:()=>L('غير مدفوعة','Non payée','Unpaid')
+};
+function orderPayRow(o){
+  const m=o.payMethod||'cod',s=o.payStatus||'unpaid';
+  if(s==='paid')return `<div class="op-row"><span class="op-b ok">💳 ${L('مدفوعة بالبطاقة','Payée par carte','Paid by card')} ✓</span></div>`;
+  if(m!=='card')return `<div class="op-row"><span class="op-b">💵 ${L('الدفع عند الاستلام','Paiement à la livraison','Cash on delivery')}</span></div>`;
+  const open=PAY_UUID.test(o.id)&&s!=='review'&&!['cancelled','delivered'].includes(o.status);
+  return `<div class="op-row"><span class="op-b ${s==='pending'?'wait':'ko'}">💳 ${(PAY_LBL[s]||PAY_LBL.unpaid)()}</span>
+    ${open?`<div class="op-acts">
+      ${S._payCfg?`<button class="op-btn pay" onclick="payFromOrders('${o.id}')">💳 ${L('ادفع الآن','Payer maintenant','Pay now')}</button>`:''}
+      <button class="op-btn" onclick="payCodFromOrders('${o.id}')">💵 ${L('عند الاستلام','À la livraison','On delivery')}</button>
+    </div>`:''}</div>`;
+}
+
+function payDir(){return S.lang==='ar'?'rtl':'ltr';}
+function renderPayBusy(){
+  return `<div class="success-wrap pay-wrap" dir="${payDir()}">
+    <div class="pay-spin"></div>
+    <div class="success-title">${L('جاري فتح صفحة الدفع الآمن…','Ouverture du paiement sécurisé…','Opening secure payment…')}</div>
+    ${S.payBusy.num?`<div class="order-num">${esc(S.payBusy.num)}</div>`:''}
+    <div class="pay-note">🔒 ${L('تُدخل بيانات بطاقتك في صفحة Flouci فقط، ولا نطّلع عليها أبداً','Vos données de carte sont saisies uniquement sur la page Flouci, nous ne les voyons jamais','Your card details are entered only on the Flouci page; we never see them')}</div>
+  </div>`;
+}
+function renderPayScreen(){
+  const p=S.payScreen,num=p.num?`<div class="order-num">${esc(p.num)}</div>`:'';
+  const amt=p.total?`<div class="pay-amt">${T('total')} : <strong><bdi>${fp(+p.total)}</bdi></strong></div>`:'';
+  const btn=(cls,fn,txt)=>`<button class="${cls}"${p.busy?' disabled':''} onclick="${fn}">${txt}</button>`;
+  const again=btn('ck-btn','payRetry()','💳 '+L('إعادة الدفع بالبطاقة','Réessayer le paiement par carte','Retry card payment'));
+  const cod=btn('pay-alt','payToCod()','💵 '+L('الدفع عند الاستلام بدلاً من ذلك','Payer à la livraison à la place','Pay on delivery instead'));
+  const home=`<button class="ck-btn" onclick="payClose()">${T('neworder')}</button>`;
+  const call=`<div class="pay-call">📞 ${L('سيتصل بك فريقنا قريباً لتأكيد طلبك وتحديد موعد التوصيل','Notre équipe vous appellera pour confirmer votre commande','Our team will call you to confirm your order')}</div>`;
+  switch(p.status){
+    case 'checking':return `<div class="success-wrap pay-wrap" dir="${payDir()}"><div class="pay-spin"></div>
+      <div class="success-title">${L('جاري التحقق من الدفع…','Vérification du paiement…','Checking the payment…')}</div>${num}</div>`;
+    case 'paid':return `<div class="success-wrap pay-wrap" dir="${payDir()}">
+      <div class="success-icon">✅</div>
+      <div class="success-title">${L('تم الدفع بنجاح','Paiement réussi','Payment successful')}</div>${num}${amt}
+      <div class="op-b ok pay-badge">💳 ${L('مدفوعة بالبطاقة','Payée par carte','Paid by card')}</div>
+      ${call}${home}</div>`;
+    case 'cod_done':return `<div class="success-wrap pay-wrap" dir="${payDir()}">
+      <div class="success-icon">✅</div>
+      <div class="success-title">${T('orderdone')}</div>${num}
+      <div class="cod-badge" style="justify-content:center">${T('cod')}</div>
+      ${call}${home}</div>`;
+    case 'pending':return `<div class="success-wrap pay-wrap" dir="${payDir()}">
+      <div class="success-icon">⏳</div>
+      <div class="success-title">${L('لم يتأكد الدفع بعد','Paiement pas encore confirmé','Payment not confirmed yet')}</div>${num}${amt}
+      <div class="pay-note">${L('إذا دفعت، سيصلك التأكيد خلال لحظات. وإلا يمكنك متابعة الدفع.','Si vous avez payé, la confirmation arrive dans quelques instants. Sinon, vous pouvez reprendre le paiement.','If you paid, confirmation arrives in a few moments. Otherwise you can resume the payment.')}</div>
+      ${btn('ck-btn','payVerify()','🔄 '+L('تحقق مرة أخرى','Vérifier à nouveau','Check again'))}
+      ${btn('pay-alt','payRetry()','💳 '+L('متابعة الدفع','Reprendre le paiement','Resume payment'))}
+      ${cod}</div>`;
+    case 'start_failed':return `<div class="success-wrap pay-wrap" dir="${payDir()}">
+      <div class="success-icon">⚠️</div>
+      <div class="success-title">${L('تعذّر بدء الدفع بالبطاقة','Le paiement par carte n\'a pas pu démarrer','Card payment could not start')}</div>${num}
+      <div class="pay-note">${L('طلبك مسجّل. يمكنك إعادة المحاولة أو الدفع عند الاستلام.','Votre commande est bien enregistrée. Vous pouvez réessayer, ou payer à la livraison.','Your order is saved. You can try again, or pay on delivery.')}</div>
+      ${again}${btn('pay-alt','payToCod()','💵 '+L('حسناً، سأدفع عند الاستلام','D\'accord, je paierai à la livraison','OK, I\'ll pay on delivery'))}</div>`;
+    case 'verify_error':return `<div class="success-wrap pay-wrap" dir="${payDir()}">
+      <div class="success-icon">📡</div>
+      <div class="success-title">${L('تعذّر التحقق من الدفع حالياً','Impossible de vérifier le paiement pour l\'instant','Could not check the payment right now')}</div>${num}
+      <div class="pay-note">${L('تحقق من اتصالك وأعد المحاولة. إذا دفعت، سيُسجَّل طلبك كمدفوع تلقائياً.','Vérifiez votre connexion et réessayez. Si vous avez payé, la commande sera marquée payée automatiquement.','Check your connection and try again. If you paid, the order will be marked paid automatically.')}</div>
+      ${btn('ck-btn','payVerify()','🔄 '+L('إعادة المحاولة','Réessayer','Try again'))}
+      <button class="pay-alt" onclick="payClose();S.tab='account';S.subPage='orders';render()">📦 ${T('yourorders')}</button></div>`;
+    default:{ // failed, expired, review, canceled
+      const review=p.status==='review';
+      return `<div class="success-wrap pay-wrap" dir="${payDir()}">
+      <div class="success-icon">${review?'🔎':'❌'}</div>
+      <div class="success-title">${review?L('الدفع قيد المراجعة','Paiement en cours de vérification','Payment under review'):L('لم يتم الدفع','Le paiement n\'a pas abouti','The payment did not go through')}</div>${num}${amt}
+      <div class="pay-note">${review
+        ?L('سيتحقق فريقنا ويتصل بك. لا تدفع مرة ثانية.','Notre équipe vérifie et vous rappelle. Ne payez pas une deuxième fois.','Our team is checking and will call you. Do not pay a second time.')
+        :L('لم يتم قبول الدفع. طلبك مسجّل، اختر طريقة الدفع.','Le paiement n\'a pas été accepté. Votre commande est enregistrée : choisissez comment payer.','The payment was not accepted. Your order is saved: choose how to pay.')}</div>
+      ${review?home:again+cod}</div>`;}
+  }
+}
+
 /* ── ORDERS ── */
 async function loadMyOrders(){
   if(!db||!S.user?.id)return;
@@ -1379,13 +1635,16 @@ async function loadMyOrders(){
         status:o.status,
         items:o.order_items||[],
         zone:`${o.city||''}${o.area?' - '+o.area:''}`,
-        phone:o.customer_phone
+        phone:o.customer_phone,
+        payMethod:o.payment_method||'cod',
+        payStatus:o.payment_status||'unpaid'
       }));
     }
   }catch(e){console.log('Orders load error:',e);}
 }
 
 function renderOrders(){
+  if(db&&S.user?.id&&S._payCfg===undefined)payCheck().then(c=>{if(c&&S.subPage==='orders')render();});
   // Load orders on first open
   if(db&&S.user?.id&&!S._ordersLoaded){
     S._ordersLoaded=true;
@@ -1437,6 +1696,7 @@ function renderOrders(){
       </div>`).join('')}
     </div>`:''}
 
+    ${orderPayRow(o)}
     <!-- Footer : date + total + actions -->
     <div style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
       <div>
@@ -1696,6 +1956,7 @@ async function logout(){
 function setTab(t){
   // Always clear order success when switching ANY tab
   S.orderDone=false;
+  if(S.payScreen||S.payBusy){S.payScreen=null;S.payBusy=null;payForget();}
   S.lastOrder=null;
   S.tab=t;S.showAI=false;S.showNotif=false;S.detailId=null;S.subPage=null;S._ordersLoaded=false;
   render();
@@ -1709,6 +1970,12 @@ function applyCoupon(){
 }
 
 async function placeOrder(){
+  if(S._placing)return;
+  S._placing=true;
+  try{await _placeOrder(S.payMethod==='card'&&S._payCfg===true);}
+  finally{S._placing=false;}
+}
+async function _placeOrder(payByCard){
   if(!S.df.phone||S.df.phone.length!==8){
     toast(L('أدخل رقم هاتف صحيح (8 أرقام)','Entrez un numéro valide (8 chiffres)','Enter a valid phone (8 digits)'),'⚠️');
     return;
@@ -1763,12 +2030,15 @@ async function placeOrder(){
       S.lastOrder={id:num, num, total:sub, hasGift:sub>=200, date:new Date().toISOString(), items:ids};
       S.orderHistory.unshift(S.lastOrder);
       S.spend+=cartSubReward(); S.modal=null; S.orderDone=true; S.cart={};
+      if(payByCard){S.orderDone=false;saveS();payStart(data,num,parseFloat(orderData?.total)||null);return;}
       render();
       return;
     }catch(e){
       console.log('Supabase checkout failed, using local:',e);
+      if(payByCard){toast(L('خطأ في الطلب','Erreur lors de la commande','Order error'),'⚠️');return;}
     }
   }
+  if(payByCard){toast(L('سجّل الدخول للدفع بالبطاقة','Connectez-vous pour payer par carte','Sign in to pay by card'),'⚠️');return;}
 
   // ── Fallback local si pas connecté ──
   const num='ND-'+Date.now().toString().slice(-6);
@@ -3404,6 +3674,7 @@ async function initDB(){
       await loadCart();
       await loadReferralData();
       await loadProState();
+      payResume();
     }
 
     // ── Écouter les changements de statut commandes en temps réel ──
@@ -3417,6 +3688,14 @@ async function initDB(){
         }, payload => {
           const updated = payload.new;
           const existing = S.orderHistory.find(o => o.id === updated.id);
+          if (existing && updated.payment_status && existing.payStatus !== updated.payment_status) {
+            existing.payStatus = updated.payment_status; existing.payMethod = updated.payment_method;
+            if (updated.payment_status === 'paid') toast(L('تم استلام الدفع ✅','Paiement reçu ✅','Payment received ✅'));
+            render();
+          }
+          if (S.payScreen && S.payScreen.o === updated.id && updated.payment_status === 'paid' && S.payScreen.status !== 'paid') {
+            S.payScreen.status = 'paid'; payForget(); render();
+          }
           if (existing && existing.status !== updated.status) {
             existing.status = updated.status;
             const statusNames = {
@@ -3477,6 +3756,7 @@ async function initDB(){
         await loadReferralData();
         await loadProState();
         render();
+        if(S._payRet)payResume();
       }else if(event==='SIGNED_OUT'){
         S.user=null;S.cart={};resetPro();render();
       }
@@ -3562,6 +3842,15 @@ window.addEventListener('popstate',function(){
 
 /* ═══════ INIT ═══════ */
 loadS();
+// Retour de la page de paiement Flouci (?pay=ok|ko&o=<commande>&payment_id=<id>)
+(function(){
+  const u=new URLSearchParams(window.location.search),pay=u.get('pay');
+  if(pay!=='ok'&&pay!=='ko')return;
+  let o=u.get('o')||'',pid=u.get('payment_id')||'';
+  if(o.includes('?')){const m=/payment_id=([^&]+)/.exec(o);if(m&&!pid)pid=decodeURIComponent(m[1]);o=o.split('?')[0];}
+  S._payRet={o,pid,ok:pay==='ok'};
+  window.history.replaceState({nd:1},'',window.location.pathname);
+})();
 // Check URL for referral code (?ref=ND-XXXX)
 (function(){
   const urlP=new URLSearchParams(window.location.search);
